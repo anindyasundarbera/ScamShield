@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ScamShield</title>
+  <style>
+    :root { --bg:#f7f8fa; --fg:#14213d; --card:#fff; --line:#d5dae3; --scam:#b00020; --sus:#8a5a00; --safe:#146c2e; --accent:#1d4ed8; }
+    @media (prefers-color-scheme: dark) { :root { --bg:#10131a; --fg:#eef1f7; --card:#181d27; --line:#2d3546; --scam:#ff6b7f; --sus:#f5b84b; --safe:#5fd88a; --accent:#7ea2ff; } }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--fg); font:18px/1.5 system-ui, sans-serif; }
+    main { max-width: 42rem; margin: 0 auto; padding: 1rem; }
+    h1 { margin:.5rem 0 0; } .tag { color:inherit; opacity:.8; margin:0 0 1rem; }
+    textarea { width:100%; min-height:9rem; font:inherit; padding:.75rem; border:2px solid var(--line); border-radius:.5rem; background:var(--card); color:inherit; }
+    button { font:inherit; padding:.7rem 1.1rem; border-radius:.5rem; border:2px solid var(--accent); background:var(--accent); color:#fff; cursor:pointer; margin:.5rem .5rem 0 0; }
+    button.secondary { background:transparent; color:var(--accent); }
+    button:disabled { opacity:.5; cursor:not-allowed; }
+    :focus-visible { outline:3px solid var(--sus); outline-offset:2px; }
+    .card { background:var(--card); border:2px solid var(--line); border-radius:.75rem; padding:1rem; margin-top:1rem; }
+    .verdict { font-size:2rem; font-weight:800; margin:0; }
+    .verdict[data-v="scam"] { color:var(--scam); } .verdict[data-v="suspicious"] { color:var(--sus); } .verdict[data-v="looks-safe"] { color:var(--safe); }
+    .badge { display:inline-block; border:2px solid currentColor; border-radius:999px; padding:.1rem .7rem; font-size:.85rem; font-weight:700; letter-spacing:.04em; }
+    .status { font-size:.9rem; opacity:.85; } .chips span { display:inline-block; background:var(--bg); border:1px solid var(--line); border-radius:.4rem; padding:0 .5rem; margin:0 .4rem .4rem 0; font-size:.85rem; }
+    [hidden] { display:none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>ScamShield</h1>
+    <p class="tag">Paste a suspicious text or email. You get a verdict first.</p>
+    <p class="status" id="device-status" role="status"></p>
+    <button id="enable-device" class="secondary" type="button" hidden>Enable on-device AI</button>
+    <label for="msg"><strong>Message to check</strong></label>
+    <textarea id="msg" placeholder="Paste the message here"></textarea>
+    <div><button id="check" type="button">Check message</button></div>
+
+    <section id="result" class="card" aria-live="polite" hidden>
+      <p class="verdict" id="verdict"></p>
+      <p><span class="badge" id="source"></span> <span class="status" id="confidence"></span></p>
+      <ul id="reasons"></ul>
+      <p class="chips" id="tags"></p>
+      <p class="status" id="note"></p>
+      <div id="consent" hidden>
+        <p><strong id="consent-why"></strong> Sending this message to Google's cloud AI is optional. Nothing is sent unless you choose to.</p>
+        <button id="consent-yes" type="button">Send this message to the cloud check</button>
+        <button id="consent-no" class="secondary" type="button">No, keep it on my device</button>
+      </div>
+    </section>
+    <p class="status">ScamShield gives guidance, not a guarantee. If money or accounts are at stake, call the organisation using a number you look up yourself.</p>
+  </main>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

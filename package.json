@@ -1,0 +1,25 @@
+{
+  "name": "scamshield",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "ScamShield — verdict-first scam checker for suspicious messages, using Firebase AI Logic hybrid inference (on-device first, consented cloud fallback).",
+  "license": "Apache-2.0",
+  "scripts": {
+    "dev": "vite --port 4174 --strictPort",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4174 --strictPort",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "firebase": "13.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "jsdom": "^26.0.0",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.0",
+    "vitest": "^3.0.9"
+  }
+}
