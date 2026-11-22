@@ -3,14 +3,15 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "ScamShield — verdict-first scam checker for suspicious messages, using Firebase AI Logic hybrid inference (on-device first, consented cloud fallback).",
+  "description": "ScamShield \u2014 verdict-first scam checker for suspicious messages, using Firebase AI Logic hybrid inference (on-device first, consented cloud fallback).",
   "license": "Apache-2.0",
   "scripts": {
     "dev": "vite --port 4174 --strictPort",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --port 4174 --strictPort",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "bench": "node bench/run.ts"
   },
   "dependencies": {
     "firebase": "13.4.0"

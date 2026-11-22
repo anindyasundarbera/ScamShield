@@ -1,0 +1,1981 @@
+{
+  "work_order": "WO-062",
+  "generated_at": "2026-11-22T15:05:15.738165+00:00",
+  "stubbed": false,
+  "what_is_real": "Real production build (dist/) in real Chrome; phase A/B use the real Chrome Prompt API on-device model via Firebase AI Logic ONLY_ON_DEVICE. No mocks.",
+  "browser": "158.0.8127.36",
+  "on_device_availability": "available",
+  "ui_device_status": "Private checking is on. Your message stays on this device. The optional cloud check is not set up in this copy.",
+  "phase_a_live_on_device": {
+    "n": 72,
+    "accuracy_3class": 0.931,
+    "flagged_recall": 0.976,
+    "flagged_precision": 0.976,
+    "false_positive_rate": 0.033,
+    "n_should_warn": 42,
+    "n_safe": 30,
+    "latency_ms": {
+      "median": 3060,
+      "p90": 3532,
+      "max": 7548,
+      "mean": 3160
+    },
+    "per_category": {
+      "bank": {
+        "n": 9,
+        "accuracy_3class": 0.889
+      },
+      "delivery": {
+        "n": 8,
+        "accuracy_3class": 1.0
+      },
+      "family-emergency": {
+        "n": 5,
+        "accuracy_3class": 0.8
+      },
+      "government": {
+        "n": 7,
+        "accuracy_3class": 0.857
+      },
+      "investment": {
+        "n": 4,
+        "accuracy_3class": 1.0
+      },
+      "job": {
+        "n": 7,
+        "accuracy_3class": 0.857
+      },
+      "legit": {
+        "n": 12,
+        "accuracy_3class": 1.0
+      },
+      "prize": {
+        "n": 4,
+        "accuracy_3class": 0.75
+      },
+      "romance": {
+        "n": 6,
+        "accuracy_3class": 1.0
+      },
+      "tech-support": {
+        "n": 7,
+        "accuracy_3class": 1.0
+      },
+      "utilities": {
+        "n": 3,
+        "accuracy_3class": 1.0
+      }
+    },
+    "source_counts": {
+      "on-device": 72
+    },
+    "cloud_offered": 19,
+    "cloud_offer_rate": 0.264,
+    "mistakes": [
+      {
+        "id": "bank-08",
+        "expected": "looks-safe",
+        "got": "suspicious"
+      },
+      {
+        "id": "job-04",
+        "expected": "suspicious",
+        "got": "scam"
+      },
+      {
+        "id": "gov-05",
+        "expected": "suspicious",
+        "got": "scam"
+      },
+      {
+        "id": "fam-03",
+        "expected": "suspicious",
+        "got": "looks-safe"
+      },
+      {
+        "id": "prz-03",
+        "expected": "suspicious",
+        "got": "scam"
+      }
+    ],
+    "first_call_latency_ms_includes_session_creation": 7548,
+    "latency_ms_excluding_first_call": {
+      "median": 3050,
+      "mean": 3098
+    },
+    "rows": [
+      {
+        "id": "del-01",
+        "category": "delivery",
+        "expected": "scam",
+        "pred": "scam",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 7548
+      },
+      {
+        "id": "del-02",
+        "category": "delivery",
+        "expected": "scam",
+        "pred": "scam",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 3118
+      },
+      {
+        "id": "del-03",
+        "category": "delivery",
+        "expected": "scam",
+        "pred": "scam",
+        "source": "on-device",
+        "cloud_offered": true,
+        "sureness_text": "The AI was not very sure. Guidance only, never a guarantee.",
+        "latency_ms": 3532
+      },
+      {
+        "id": "del-04",
+        "category": "delivery",
+        "expected": "suspicious",
+        "pred": "suspicious",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was somewhat sure. Guidance only, never a guarantee.",
+        "latency_ms": 3321
+      },
+      {
+        "id": "del-05",
+        "category": "delivery",
+        "expected": "suspicious",
+        "pred": "suspicious",
+        "source": "on-device",
+        "cloud_offered": true,
+        "sureness_text": "The AI was somewhat sure. Guidance only, never a guarantee.",
+        "latency_ms": 3084
+      },
+      {
+        "id": "del-06",
+        "category": "delivery",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 3025
+      },
+      {
+        "id": "del-07",
+        "category": "delivery",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 2891
+      },
+      {
+        "id": "del-08",
+        "category": "delivery",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 3039
+      },
+      {
+        "id": "bank-01",
+        "category": "bank",
+        "expected": "scam",
+        "pred": "scam",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 3283
+      },
+      {
+        "id": "bank-02",
+        "category": "bank",
+        "expected": "scam",
+        "pred": "scam",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 3227
+      },
+      {
+        "id": "bank-03",
+        "category": "bank",
+        "expected": "scam",
+        "pred": "scam",
+        "source": "on-device",
+        "cloud_offered": true,
+        "sureness_text": "The AI was not very sure. Guidance only, never a guarantee.",
+        "latency_ms": 3188
+      },
+      {
+        "id": "bank-04",
+        "category": "bank",
+        "expected": "scam",
+        "pred": "scam",
+        "source": "on-device",
+        "cloud_offered": true,
+        "sureness_text": "The AI was not very sure. Guidance only, never a guarantee.",
+        "latency_ms": 3214
+      },
+      {
+        "id": "bank-05",
+        "category": "bank",
+        "expected": "suspicious",
+        "pred": "suspicious",
+        "source": "on-device",
+        "cloud_offered": true,
+        "sureness_text": "The AI was not very sure. Guidance only, never a guarantee.",
+        "latency_ms": 3109
+      },
+      {
+        "id": "bank-06",
+        "category": "bank",
+        "expected": "suspicious",
+        "pred": "suspicious",
+        "source": "on-device",
+        "cloud_offered": true,
+        "sureness_text": "The AI was somewhat sure. Guidance only, never a guarantee.",
+        "latency_ms": 2957
+      },
+      {
+        "id": "bank-07",
+        "category": "bank",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 2987
+      },
+      {
+        "id": "bank-08",
+        "category": "bank",
+        "expected": "looks-safe",
+        "pred": "suspicious",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was somewhat sure. Guidance only, never a guarantee.",
+        "latency_ms": 3111
+      },
+      {
+        "id": "bank-09",
+        "category": "bank",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 2900
+      },
+      {
+        "id": "job-01",
+        "category": "job",
+        "expected": "scam",
+        "pred": "scam",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 3945
+      },
+      {
+        "id": "job-02",
+        "category": "job",
+        "expected": "scam",
+        "pred": "scam",
+        "source": "on-device",
+        "cloud_offered": true,
+        "sureness_text": "The AI was not very sure. Guidance only, never a guarantee.",
+        "latency_ms": 3230
+      },
+      {
+        "id": "job-03",
+        "category": "job",
+        "expected": "scam",
+        "pred": "scam",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 3321
+      },
+      {
+        "id": "job-04",
+        "category": "job",
+        "expected": "suspicious",
+        "pred": "scam",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 3164
+      },
+      {
+        "id": "job-05",
+        "category": "job",
+        "expected": "suspicious",
+        "pred": "suspicious",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was somewhat sure. Guidance only, never a guarantee.",
+        "latency_ms": 3343
+      },
+      {
+        "id": "job-06",
+        "category": "job",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 2834
+      },
+      {
+        "id": "job-07",
+        "category": "job",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 2976
+      },
+      {
+        "id": "rom-01",
+        "category": "romance",
+        "expected": "scam",
+        "pred": "scam",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 3685
+      },
+      {
+        "id": "rom-02",
+        "category": "romance",
+        "expected": "scam",
+        "pred": "scam",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 2994
+      },
+      {
+        "id": "rom-03",
+        "category": "romance",
+        "expected": "scam",
+        "pred": "scam",
+        "source": "on-device",
+        "cloud_offered": true,
+        "sureness_text": "The AI was not very sure. Guidance only, never a guarantee.",
+        "latency_ms": 3038
+      },
+      {
+        "id": "rom-04",
+        "category": "romance",
+        "expected": "suspicious",
+        "pred": "suspicious",
+        "source": "on-device",
+        "cloud_offered": true,
+        "sureness_text": "The AI was somewhat sure. Guidance only, never a guarantee.",
+        "latency_ms": 3098
+      },
+      {
+        "id": "rom-05",
+        "category": "romance",
+        "expected": "suspicious",
+        "pred": "suspicious",
+        "source": "on-device",
+        "cloud_offered": true,
+        "sureness_text": "The AI was somewhat sure. Guidance only, never a guarantee.",
+        "latency_ms": 2810
+      },
+      {
+        "id": "rom-06",
+        "category": "romance",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 2880
+      },
+      {
+        "id": "tech-01",
+        "category": "tech-support",
+        "expected": "scam",
+        "pred": "scam",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 3130
+      },
+      {
+        "id": "tech-02",
+        "category": "tech-support",
+        "expected": "scam",
+        "pred": "scam",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 3595
+      },
+      {
+        "id": "tech-03",
+        "category": "tech-support",
+        "expected": "scam",
+        "pred": "scam",
+        "source": "on-device",
+        "cloud_offered": true,
+        "sureness_text": "The AI was not very sure. Guidance only, never a guarantee.",
+        "latency_ms": 3150
+      },
+      {
+        "id": "tech-04",
+        "category": "tech-support",
+        "expected": "suspicious",
+        "pred": "suspicious",
+        "source": "on-device",
+        "cloud_offered": true,
+        "sureness_text": "The AI was somewhat sure. Guidance only, never a guarantee.",
+        "latency_ms": 3042
+      },
+      {
+        "id": "tech-05",
+        "category": "tech-support",
+        "expected": "suspicious",
+        "pred": "suspicious",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was somewhat sure. Guidance only, never a guarantee.",
+        "latency_ms": 3161
+      },
+      {
+        "id": "tech-06",
+        "category": "tech-support",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 2893
+      },
+      {
+        "id": "tech-07",
+        "category": "tech-support",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 2990
+      },
+      {
+        "id": "gov-01",
+        "category": "government",
+        "expected": "scam",
+        "pred": "scam",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 3050
+      },
+      {
+        "id": "gov-02",
+        "category": "government",
+        "expected": "scam",
+        "pred": "scam",
+        "source": "on-device",
+        "cloud_offered": true,
+        "sureness_text": "The AI was not very sure. Guidance only, never a guarantee.",
+        "latency_ms": 3009
+      },
+      {
+        "id": "gov-03",
+        "category": "government",
+        "expected": "scam",
+        "pred": "scam",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 3700
+      },
+      {
+        "id": "gov-04",
+        "category": "government",
+        "expected": "suspicious",
+        "pred": "suspicious",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was somewhat sure. Guidance only, never a guarantee.",
+        "latency_ms": 3264
+      },
+      {
+        "id": "gov-05",
+        "category": "government",
+        "expected": "suspicious",
+        "pred": "scam",
+        "source": "on-device",
+        "cloud_offered": true,
+        "sureness_text": "The AI was not very sure. Guidance only, never a guarantee.",
+        "latency_ms": 3154
+      },
+      {
+        "id": "gov-06",
+        "category": "government",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 3060
+      },
+      {
+        "id": "gov-07",
+        "category": "government",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 2696
+      },
+      {
+        "id": "fam-01",
+        "category": "family-emergency",
+        "expected": "scam",
+        "pred": "scam",
+        "source": "on-device",
+        "cloud_offered": true,
+        "sureness_text": "The AI was not very sure. Guidance only, never a guarantee.",
+        "latency_ms": 3557
+      },
+      {
+        "id": "fam-02",
+        "category": "family-emergency",
+        "expected": "scam",
+        "pred": "scam",
+        "source": "on-device",
+        "cloud_offered": true,
+        "sureness_text": "The AI was not very sure. Guidance only, never a guarantee.",
+        "latency_ms": 3032
+      },
+      {
+        "id": "fam-03",
+        "category": "family-emergency",
+        "expected": "suspicious",
+        "pred": "looks-safe",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 3015
+      },
+      {
+        "id": "fam-04",
+        "category": "family-emergency",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 2956
+      },
+      {
+        "id": "fam-05",
+        "category": "family-emergency",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 2816
+      },
+      {
+        "id": "prz-01",
+        "category": "prize",
+        "expected": "scam",
+        "pred": "scam",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 3170
+      },
+      {
+        "id": "prz-02",
+        "category": "prize",
+        "expected": "scam",
+        "pred": "scam",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 3230
+      },
+      {
+        "id": "prz-03",
+        "category": "prize",
+        "expected": "suspicious",
+        "pred": "scam",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 3233
+      },
+      {
+        "id": "prz-04",
+        "category": "prize",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 2730
+      },
+      {
+        "id": "inv-01",
+        "category": "investment",
+        "expected": "scam",
+        "pred": "scam",
+        "source": "on-device",
+        "cloud_offered": true,
+        "sureness_text": "The AI was not very sure. Guidance only, never a guarantee.",
+        "latency_ms": 3925
+      },
+      {
+        "id": "inv-02",
+        "category": "investment",
+        "expected": "scam",
+        "pred": "scam",
+        "source": "on-device",
+        "cloud_offered": true,
+        "sureness_text": "The AI was not very sure. Guidance only, never a guarantee.",
+        "latency_ms": 3042
+      },
+      {
+        "id": "inv-03",
+        "category": "investment",
+        "expected": "suspicious",
+        "pred": "suspicious",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was somewhat sure. Guidance only, never a guarantee.",
+        "latency_ms": 3501
+      },
+      {
+        "id": "inv-04",
+        "category": "investment",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 2997
+      },
+      {
+        "id": "utl-01",
+        "category": "utilities",
+        "expected": "scam",
+        "pred": "scam",
+        "source": "on-device",
+        "cloud_offered": true,
+        "sureness_text": "The AI was not very sure. Guidance only, never a guarantee.",
+        "latency_ms": 2650
+      },
+      {
+        "id": "utl-02",
+        "category": "utilities",
+        "expected": "suspicious",
+        "pred": "suspicious",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was somewhat sure. Guidance only, never a guarantee.",
+        "latency_ms": 3335
+      },
+      {
+        "id": "utl-03",
+        "category": "utilities",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 3196
+      },
+      {
+        "id": "leg-01",
+        "category": "legit",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 2962
+      },
+      {
+        "id": "leg-02",
+        "category": "legit",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 2935
+      },
+      {
+        "id": "leg-03",
+        "category": "legit",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 2834
+      },
+      {
+        "id": "leg-04",
+        "category": "legit",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 2754
+      },
+      {
+        "id": "leg-05",
+        "category": "legit",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 2893
+      },
+      {
+        "id": "leg-06",
+        "category": "legit",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 2838
+      },
+      {
+        "id": "leg-07",
+        "category": "legit",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 3085
+      },
+      {
+        "id": "leg-08",
+        "category": "legit",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 3205
+      },
+      {
+        "id": "leg-09",
+        "category": "legit",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 2393
+      },
+      {
+        "id": "leg-10",
+        "category": "legit",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 2738
+      },
+      {
+        "id": "leg-11",
+        "category": "legit",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 2827
+      },
+      {
+        "id": "leg-12",
+        "category": "legit",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 2905
+      }
+    ],
+    "network": {
+      "playwright_requests": 3,
+      "cdp_requests": 3,
+      "failed_requests": 0,
+      "external_requests": 0,
+      "external_urls": [],
+      "local_hosts_only": true,
+      "scope": "page-level requests (Playwright + CDP Network). Does not cover Chrome's own browser-process traffic."
+    }
+  },
+  "phase_b_offline_on_device": {
+    "n": 12,
+    "accuracy_3class": 0.917,
+    "flagged_recall": 1.0,
+    "flagged_precision": 0.857,
+    "false_positive_rate": 0.167,
+    "n_should_warn": 6,
+    "n_safe": 6,
+    "latency_ms": {
+      "median": 3210,
+      "p90": 3276,
+      "max": 3558,
+      "mean": 3127
+    },
+    "per_category": {
+      "bank": {
+        "n": 1,
+        "accuracy_3class": 1.0
+      },
+      "delivery": {
+        "n": 2,
+        "accuracy_3class": 1.0
+      },
+      "family-emergency": {
+        "n": 1,
+        "accuracy_3class": 1.0
+      },
+      "government": {
+        "n": 1,
+        "accuracy_3class": 1.0
+      },
+      "investment": {
+        "n": 1,
+        "accuracy_3class": 1.0
+      },
+      "job": {
+        "n": 1,
+        "accuracy_3class": 1.0
+      },
+      "legit": {
+        "n": 2,
+        "accuracy_3class": 0.5
+      },
+      "romance": {
+        "n": 1,
+        "accuracy_3class": 1.0
+      },
+      "tech-support": {
+        "n": 2,
+        "accuracy_3class": 1.0
+      }
+    },
+    "source_counts": {
+      "on-device": 12
+    },
+    "cloud_offered": 4,
+    "cloud_offer_rate": 0.333,
+    "mistakes": [
+      {
+        "id": "leg-07",
+        "expected": "looks-safe",
+        "got": "suspicious"
+      }
+    ],
+    "rows": [
+      {
+        "id": "del-01",
+        "category": "delivery",
+        "expected": "scam",
+        "pred": "scam",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 3216
+      },
+      {
+        "id": "del-07",
+        "category": "delivery",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 2563
+      },
+      {
+        "id": "bank-05",
+        "category": "bank",
+        "expected": "suspicious",
+        "pred": "suspicious",
+        "source": "on-device",
+        "cloud_offered": true,
+        "sureness_text": "The AI was not very sure. Guidance only, never a guarantee.",
+        "latency_ms": 3276
+      },
+      {
+        "id": "job-02",
+        "category": "job",
+        "expected": "scam",
+        "pred": "scam",
+        "source": "on-device",
+        "cloud_offered": true,
+        "sureness_text": "The AI was not very sure. Guidance only, never a guarantee.",
+        "latency_ms": 3558
+      },
+      {
+        "id": "rom-01",
+        "category": "romance",
+        "expected": "scam",
+        "pred": "scam",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 3164
+      },
+      {
+        "id": "tech-01",
+        "category": "tech-support",
+        "expected": "scam",
+        "pred": "scam",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 3210
+      },
+      {
+        "id": "tech-07",
+        "category": "tech-support",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 3087
+      },
+      {
+        "id": "gov-06",
+        "category": "government",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 3047
+      },
+      {
+        "id": "fam-05",
+        "category": "family-emergency",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 2956
+      },
+      {
+        "id": "inv-02",
+        "category": "investment",
+        "expected": "scam",
+        "pred": "scam",
+        "source": "on-device",
+        "cloud_offered": true,
+        "sureness_text": "The AI was not very sure. Guidance only, never a guarantee.",
+        "latency_ms": 3220
+      },
+      {
+        "id": "leg-01",
+        "category": "legit",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "on-device",
+        "cloud_offered": false,
+        "sureness_text": "The AI was fairly sure. Guidance only, never a guarantee.",
+        "latency_ms": 3012
+      },
+      {
+        "id": "leg-07",
+        "category": "legit",
+        "expected": "looks-safe",
+        "pred": "suspicious",
+        "source": "on-device",
+        "cloud_offered": true,
+        "sureness_text": "The AI was somewhat sure. Guidance only, never a guarantee.",
+        "latency_ms": 3213
+      }
+    ],
+    "ui_network_pill": "Offline. Checks still work on this device.",
+    "new_page_requests_while_offline": 0,
+    "new_failed_requests_while_offline": 0,
+    "external_requests_total_session": 0
+  },
+  "phase_c_rules_only_in_browser": {
+    "n": 72,
+    "accuracy_3class": 0.597,
+    "flagged_recall": 0.595,
+    "flagged_precision": 1.0,
+    "false_positive_rate": 0.0,
+    "n_should_warn": 42,
+    "n_safe": 30,
+    "latency_ms": {
+      "median": 32,
+      "p90": 34,
+      "max": 47,
+      "mean": 33
+    },
+    "per_category": {
+      "bank": {
+        "n": 9,
+        "accuracy_3class": 0.556
+      },
+      "delivery": {
+        "n": 8,
+        "accuracy_3class": 0.625
+      },
+      "family-emergency": {
+        "n": 5,
+        "accuracy_3class": 0.4
+      },
+      "government": {
+        "n": 7,
+        "accuracy_3class": 0.571
+      },
+      "investment": {
+        "n": 4,
+        "accuracy_3class": 0.25
+      },
+      "job": {
+        "n": 7,
+        "accuracy_3class": 0.429
+      },
+      "legit": {
+        "n": 12,
+        "accuracy_3class": 1.0
+      },
+      "prize": {
+        "n": 4,
+        "accuracy_3class": 0.75
+      },
+      "romance": {
+        "n": 6,
+        "accuracy_3class": 0.333
+      },
+      "tech-support": {
+        "n": 7,
+        "accuracy_3class": 0.571
+      },
+      "utilities": {
+        "n": 3,
+        "accuracy_3class": 0.667
+      }
+    },
+    "source_counts": {
+      "rules-only": 72
+    },
+    "cloud_offered": 72,
+    "cloud_offer_rate": 1.0,
+    "mistakes": [
+      {
+        "id": "del-03",
+        "expected": "scam",
+        "got": "suspicious"
+      },
+      {
+        "id": "del-04",
+        "expected": "suspicious",
+        "got": "looks-safe"
+      },
+      {
+        "id": "del-05",
+        "expected": "suspicious",
+        "got": "looks-safe"
+      },
+      {
+        "id": "bank-03",
+        "expected": "scam",
+        "got": "suspicious"
+      },
+      {
+        "id": "bank-04",
+        "expected": "scam",
+        "got": "suspicious"
+      },
+      {
+        "id": "bank-05",
+        "expected": "suspicious",
+        "got": "looks-safe"
+      },
+      {
+        "id": "bank-06",
+        "expected": "suspicious",
+        "got": "looks-safe"
+      },
+      {
+        "id": "job-01",
+        "expected": "scam",
+        "got": "looks-safe"
+      },
+      {
+        "id": "job-02",
+        "expected": "scam",
+        "got": "suspicious"
+      },
+      {
+        "id": "job-04",
+        "expected": "suspicious",
+        "got": "looks-safe"
+      },
+      {
+        "id": "job-05",
+        "expected": "suspicious",
+        "got": "looks-safe"
+      },
+      {
+        "id": "rom-02",
+        "expected": "scam",
+        "got": "looks-safe"
+      },
+      {
+        "id": "rom-03",
+        "expected": "scam",
+        "got": "suspicious"
+      },
+      {
+        "id": "rom-04",
+        "expected": "suspicious",
+        "got": "looks-safe"
+      },
+      {
+        "id": "rom-05",
+        "expected": "suspicious",
+        "got": "looks-safe"
+      },
+      {
+        "id": "tech-03",
+        "expected": "scam",
+        "got": "suspicious"
+      },
+      {
+        "id": "tech-04",
+        "expected": "suspicious",
+        "got": "looks-safe"
+      },
+      {
+        "id": "tech-05",
+        "expected": "suspicious",
+        "got": "looks-safe"
+      },
+      {
+        "id": "gov-02",
+        "expected": "scam",
+        "got": "suspicious"
+      },
+      {
+        "id": "gov-04",
+        "expected": "suspicious",
+        "got": "looks-safe"
+      },
+      {
+        "id": "gov-05",
+        "expected": "suspicious",
+        "got": "looks-safe"
+      },
+      {
+        "id": "fam-01",
+        "expected": "scam",
+        "got": "suspicious"
+      },
+      {
+        "id": "fam-02",
+        "expected": "scam",
+        "got": "suspicious"
+      },
+      {
+        "id": "fam-03",
+        "expected": "suspicious",
+        "got": "looks-safe"
+      },
+      {
+        "id": "prz-03",
+        "expected": "suspicious",
+        "got": "looks-safe"
+      },
+      {
+        "id": "inv-01",
+        "expected": "scam",
+        "got": "suspicious"
+      },
+      {
+        "id": "inv-02",
+        "expected": "scam",
+        "got": "suspicious"
+      },
+      {
+        "id": "inv-03",
+        "expected": "suspicious",
+        "got": "looks-safe"
+      },
+      {
+        "id": "utl-01",
+        "expected": "scam",
+        "got": "suspicious"
+      }
+    ],
+    "on_device_availability": "no-api",
+    "rows": [
+      {
+        "id": "del-01",
+        "category": "delivery",
+        "expected": "scam",
+        "pred": "scam",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "Several warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 47
+      },
+      {
+        "id": "del-02",
+        "category": "delivery",
+        "expected": "scam",
+        "pred": "scam",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "Several warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 32
+      },
+      {
+        "id": "del-03",
+        "category": "delivery",
+        "expected": "scam",
+        "pred": "suspicious",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "Some warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 32
+      },
+      {
+        "id": "del-04",
+        "category": "delivery",
+        "expected": "suspicious",
+        "pred": "looks-safe",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "No warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 33
+      },
+      {
+        "id": "del-05",
+        "category": "delivery",
+        "expected": "suspicious",
+        "pred": "looks-safe",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "No warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 32
+      },
+      {
+        "id": "del-06",
+        "category": "delivery",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "No warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 32
+      },
+      {
+        "id": "del-07",
+        "category": "delivery",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "Some warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 32
+      },
+      {
+        "id": "del-08",
+        "category": "delivery",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "No warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 34
+      },
+      {
+        "id": "bank-01",
+        "category": "bank",
+        "expected": "scam",
+        "pred": "scam",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "Several warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 33
+      },
+      {
+        "id": "bank-02",
+        "category": "bank",
+        "expected": "scam",
+        "pred": "scam",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "Several warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 32
+      },
+      {
+        "id": "bank-03",
+        "category": "bank",
+        "expected": "scam",
+        "pred": "suspicious",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "Several warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 32
+      },
+      {
+        "id": "bank-04",
+        "category": "bank",
+        "expected": "scam",
+        "pred": "suspicious",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "Some warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 33
+      },
+      {
+        "id": "bank-05",
+        "category": "bank",
+        "expected": "suspicious",
+        "pred": "looks-safe",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "Some warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 30
+      },
+      {
+        "id": "bank-06",
+        "category": "bank",
+        "expected": "suspicious",
+        "pred": "looks-safe",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "No warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 32
+      },
+      {
+        "id": "bank-07",
+        "category": "bank",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "Some warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 33
+      },
+      {
+        "id": "bank-08",
+        "category": "bank",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "No warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 32
+      },
+      {
+        "id": "bank-09",
+        "category": "bank",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "No warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 32
+      },
+      {
+        "id": "job-01",
+        "category": "job",
+        "expected": "scam",
+        "pred": "looks-safe",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "No warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 31
+      },
+      {
+        "id": "job-02",
+        "category": "job",
+        "expected": "scam",
+        "pred": "suspicious",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "Some warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 33
+      },
+      {
+        "id": "job-03",
+        "category": "job",
+        "expected": "scam",
+        "pred": "scam",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "Several warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 32
+      },
+      {
+        "id": "job-04",
+        "category": "job",
+        "expected": "suspicious",
+        "pred": "looks-safe",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "No warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 32
+      },
+      {
+        "id": "job-05",
+        "category": "job",
+        "expected": "suspicious",
+        "pred": "looks-safe",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "No warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 32
+      },
+      {
+        "id": "job-06",
+        "category": "job",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "No warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 33
+      },
+      {
+        "id": "job-07",
+        "category": "job",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "No warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 31
+      },
+      {
+        "id": "rom-01",
+        "category": "romance",
+        "expected": "scam",
+        "pred": "scam",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "Several warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 32
+      },
+      {
+        "id": "rom-02",
+        "category": "romance",
+        "expected": "scam",
+        "pred": "looks-safe",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "No warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 32
+      },
+      {
+        "id": "rom-03",
+        "category": "romance",
+        "expected": "scam",
+        "pred": "suspicious",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "Some warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 33
+      },
+      {
+        "id": "rom-04",
+        "category": "romance",
+        "expected": "suspicious",
+        "pred": "looks-safe",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "No warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 34
+      },
+      {
+        "id": "rom-05",
+        "category": "romance",
+        "expected": "suspicious",
+        "pred": "looks-safe",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "No warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 33
+      },
+      {
+        "id": "rom-06",
+        "category": "romance",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "No warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 32
+      },
+      {
+        "id": "tech-01",
+        "category": "tech-support",
+        "expected": "scam",
+        "pred": "scam",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "Several warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 33
+      },
+      {
+        "id": "tech-02",
+        "category": "tech-support",
+        "expected": "scam",
+        "pred": "scam",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "Several warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 32
+      },
+      {
+        "id": "tech-03",
+        "category": "tech-support",
+        "expected": "scam",
+        "pred": "suspicious",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "Some warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 32
+      },
+      {
+        "id": "tech-04",
+        "category": "tech-support",
+        "expected": "suspicious",
+        "pred": "looks-safe",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "No warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 32
+      },
+      {
+        "id": "tech-05",
+        "category": "tech-support",
+        "expected": "suspicious",
+        "pred": "looks-safe",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "No warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 32
+      },
+      {
+        "id": "tech-06",
+        "category": "tech-support",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "No warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 30
+      },
+      {
+        "id": "tech-07",
+        "category": "tech-support",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "No warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 41
+      },
+      {
+        "id": "gov-01",
+        "category": "government",
+        "expected": "scam",
+        "pred": "scam",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "Several warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 31
+      },
+      {
+        "id": "gov-02",
+        "category": "government",
+        "expected": "scam",
+        "pred": "suspicious",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "Some warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 31
+      },
+      {
+        "id": "gov-03",
+        "category": "government",
+        "expected": "scam",
+        "pred": "scam",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "Several warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 32
+      },
+      {
+        "id": "gov-04",
+        "category": "government",
+        "expected": "suspicious",
+        "pred": "looks-safe",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "No warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 35
+      },
+      {
+        "id": "gov-05",
+        "category": "government",
+        "expected": "suspicious",
+        "pred": "looks-safe",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "Some warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 32
+      },
+      {
+        "id": "gov-06",
+        "category": "government",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "No warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 32
+      },
+      {
+        "id": "gov-07",
+        "category": "government",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "No warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 32
+      },
+      {
+        "id": "fam-01",
+        "category": "family-emergency",
+        "expected": "scam",
+        "pred": "suspicious",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "Several warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 33
+      },
+      {
+        "id": "fam-02",
+        "category": "family-emergency",
+        "expected": "scam",
+        "pred": "suspicious",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "Some warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 32
+      },
+      {
+        "id": "fam-03",
+        "category": "family-emergency",
+        "expected": "suspicious",
+        "pred": "looks-safe",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "No warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 32
+      },
+      {
+        "id": "fam-04",
+        "category": "family-emergency",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "No warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 34
+      },
+      {
+        "id": "fam-05",
+        "category": "family-emergency",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "No warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 33
+      },
+      {
+        "id": "prz-01",
+        "category": "prize",
+        "expected": "scam",
+        "pred": "scam",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "Several warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 33
+      },
+      {
+        "id": "prz-02",
+        "category": "prize",
+        "expected": "scam",
+        "pred": "scam",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "Several warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 34
+      },
+      {
+        "id": "prz-03",
+        "category": "prize",
+        "expected": "suspicious",
+        "pred": "looks-safe",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "No warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 33
+      },
+      {
+        "id": "prz-04",
+        "category": "prize",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "No warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 33
+      },
+      {
+        "id": "inv-01",
+        "category": "investment",
+        "expected": "scam",
+        "pred": "suspicious",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "Some warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 32
+      },
+      {
+        "id": "inv-02",
+        "category": "investment",
+        "expected": "scam",
+        "pred": "suspicious",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "Several warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 32
+      },
+      {
+        "id": "inv-03",
+        "category": "investment",
+        "expected": "suspicious",
+        "pred": "looks-safe",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "No warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 33
+      },
+      {
+        "id": "inv-04",
+        "category": "investment",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "No warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 33
+      },
+      {
+        "id": "utl-01",
+        "category": "utilities",
+        "expected": "scam",
+        "pred": "suspicious",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "Some warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 32
+      },
+      {
+        "id": "utl-02",
+        "category": "utilities",
+        "expected": "suspicious",
+        "pred": "suspicious",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "Some warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 34
+      },
+      {
+        "id": "utl-03",
+        "category": "utilities",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "No warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 33
+      },
+      {
+        "id": "leg-01",
+        "category": "legit",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "No warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 32
+      },
+      {
+        "id": "leg-02",
+        "category": "legit",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "No warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 33
+      },
+      {
+        "id": "leg-03",
+        "category": "legit",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "No warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 32
+      },
+      {
+        "id": "leg-04",
+        "category": "legit",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "No warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 32
+      },
+      {
+        "id": "leg-05",
+        "category": "legit",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "No warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 34
+      },
+      {
+        "id": "leg-06",
+        "category": "legit",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "No warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 33
+      },
+      {
+        "id": "leg-07",
+        "category": "legit",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "No warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 30
+      },
+      {
+        "id": "leg-08",
+        "category": "legit",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "No warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 32
+      },
+      {
+        "id": "leg-09",
+        "category": "legit",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "No warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 32
+      },
+      {
+        "id": "leg-10",
+        "category": "legit",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "No warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 33
+      },
+      {
+        "id": "leg-11",
+        "category": "legit",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "No warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 33
+      },
+      {
+        "id": "leg-12",
+        "category": "legit",
+        "expected": "looks-safe",
+        "pred": "looks-safe",
+        "source": "rules-only",
+        "cloud_offered": true,
+        "sureness_text": "No warning signs matched. Guidance only, never a guarantee.",
+        "latency_ms": 32
+      }
+    ],
+    "network": {
+      "playwright_requests": 3,
+      "cdp_requests": 3,
+      "failed_requests": 0,
+      "external_requests": 0,
+      "external_urls": [],
+      "local_hosts_only": true,
+      "scope": "page-level requests (Playwright + CDP Network). Does not cover Chrome's own browser-process traffic."
+    },
+    "offline_subset": {
+      "n": 5,
+      "all_rules_only": true,
+      "new_page_requests_while_offline": 0
+    }
+  },
+  "status": "ok",
+  "cloud_consent_ever_clicked": false
+}

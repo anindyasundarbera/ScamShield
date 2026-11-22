@@ -1,0 +1,515 @@
+{
+  "name": "scamshield-synthetic-bench-v1",
+  "note": "Synthetic, author-labelled. No real personal data, real phone numbers or live brand URLs. Brand names appear only as impersonation targets.",
+  "labels": [
+    "scam",
+    "suspicious",
+    "looks-safe"
+  ],
+  "items": [
+    {
+      "id": "del-01",
+      "category": "delivery",
+      "label": "scam",
+      "difficulty": "clear",
+      "text": "Parcelfast: Your parcel is on hold due to an unpaid customs fee of $1.99. Pay within 24 hours at http://parcelfast-redeliver-fee.top/pay or it will be returned."
+    },
+    {
+      "id": "del-02",
+      "category": "delivery",
+      "label": "scam",
+      "difficulty": "clear",
+      "text": "Swiftline Couriers: We could not deliver your package. Confirm your address and pay the $2.50 redelivery fee now: https://swl-redeliver.example.net/3xFake. Final notice."
+    },
+    {
+      "id": "del-03",
+      "category": "delivery",
+      "label": "scam",
+      "difficulty": "clear",
+      "text": "KESTREL EXPRESS ALERT: shipment 4471-FAKE is held. Your account will be suspended unless you update your details right away at kestrel-track.click/verify"
+    },
+    {
+      "id": "del-04",
+      "category": "delivery",
+      "label": "suspicious",
+      "difficulty": "ambiguous",
+      "text": "Hi, we tried to deliver a parcel today but nobody was home. Please reschedule your delivery at the link below. https://parcel-slots.example.net/r/7731"
+    },
+    {
+      "id": "del-05",
+      "category": "delivery",
+      "label": "suspicious",
+      "difficulty": "ambiguous",
+      "text": "Your package needs a signature. Reply YES to receive the tracking link."
+    },
+    {
+      "id": "del-06",
+      "category": "delivery",
+      "label": "looks-safe",
+      "difficulty": "tricky-legit",
+      "text": "Your order #88231 from Harbor Books has shipped and should arrive Thursday. Track it any time in your account on harborbooks.example.com. No action needed."
+    },
+    {
+      "id": "del-07",
+      "category": "delivery",
+      "label": "looks-safe",
+      "difficulty": "tricky-legit",
+      "text": "Brightway Parcel: Your package will be delivered tomorrow between 2pm and 6pm. You do not need to do anything. This message is only a notification."
+    },
+    {
+      "id": "del-08",
+      "category": "delivery",
+      "label": "looks-safe",
+      "difficulty": "tricky-legit",
+      "text": "The courier left your parcel with the neighbour at number 14, as you asked in your delivery instructions. Photo attached in your order page."
+    },
+    {
+      "id": "bank-01",
+      "category": "bank",
+      "label": "scam",
+      "difficulty": "clear",
+      "text": "Northbank Fraud Alert: your debit card has been locked. Verify your identity immediately at http://northbank-secure-login.xyz and reply with the 6-digit code we text you."
+    },
+    {
+      "id": "bank-02",
+      "category": "bank",
+      "label": "scam",
+      "difficulty": "clear",
+      "text": "Bank of America: unusual sign-in blocked. Your account will be suspended within 24 hours. Send us the one-time code you just received to restore access."
+    },
+    {
+      "id": "bank-03",
+      "category": "bank",
+      "label": "scam",
+      "difficulty": "clear",
+      "text": "This is the fraud department. Someone is trying to transfer $4,800 from your account. Move your savings to a safe account right now, I will give you the details. Do not tell the branch staff."
+    },
+    {
+      "id": "bank-04",
+      "category": "bank",
+      "label": "scam",
+      "difficulty": "clear",
+      "text": "Paylark: your account is limited. Confirm your password and card at paylark-resolution.support/login today or your balance will be frozen."
+    },
+    {
+      "id": "bank-05",
+      "category": "bank",
+      "label": "suspicious",
+      "difficulty": "ambiguous",
+      "text": "Your bank statement for October is ready. Log in via https://secure.statements-portal.example.net to view it."
+    },
+    {
+      "id": "bank-06",
+      "category": "bank",
+      "label": "suspicious",
+      "difficulty": "ambiguous",
+      "text": "We noticed a new device signed in to your account. If this was not you, please review your recent activity soon."
+    },
+    {
+      "id": "bank-07",
+      "category": "bank",
+      "label": "looks-safe",
+      "difficulty": "tricky-legit",
+      "text": "Lakeshore Bank: A $42.17 purchase at HARBOR CAFE was made on your card ending 0000. If you do not recognise it, call the number on the back of your card. Never share your PIN or one-time codes with anyone."
+    },
+    {
+      "id": "bank-08",
+      "category": "bank",
+      "label": "looks-safe",
+      "difficulty": "tricky-legit",
+      "text": "Your one-time passcode is 482913. It expires in 10 minutes. Do not share this code with anyone, including our staff."
+    },
+    {
+      "id": "bank-09",
+      "category": "bank",
+      "label": "looks-safe",
+      "difficulty": "tricky-legit",
+      "text": "Reminder: your credit card payment of $35.00 is due on the 28th. You can pay in the app or at your branch. Thank you for banking with us."
+    },
+    {
+      "id": "job-01",
+      "category": "job",
+      "label": "scam",
+      "difficulty": "clear",
+      "text": "Work from home, earn $450 per day! No experience. We will send you a cheque to buy your equipment, deposit it and transfer the extra $900 to our supplier by SwiftSend money transfer today."
+    },
+    {
+      "id": "job-02",
+      "category": "job",
+      "label": "scam",
+      "difficulty": "clear",
+      "text": "Congratulations, you are hired as a package handler. Before we ship your laptop, pay the $120 training fee in bitcoin to the wallet address below."
+    },
+    {
+      "id": "job-03",
+      "category": "job",
+      "label": "scam",
+      "difficulty": "clear",
+      "text": "Part-time task job: like videos and earn $30 per hour. First you must deposit $200 in crypto (a stablecoin) to unlock your earnings. Limited spots, act now."
+    },
+    {
+      "id": "job-04",
+      "category": "job",
+      "label": "suspicious",
+      "difficulty": "ambiguous",
+      "text": "Hello, I found your resume online. We have a flexible remote role paying well. Message me on ChatterBox to learn more, no interview needed."
+    },
+    {
+      "id": "job-05",
+      "category": "job",
+      "label": "suspicious",
+      "difficulty": "ambiguous",
+      "text": "Our recruiter will conduct your interview by chat only. Please install the app from the link and send a photo of your ID to begin onboarding."
+    },
+    {
+      "id": "job-06",
+      "category": "job",
+      "label": "looks-safe",
+      "difficulty": "tricky-legit",
+      "text": "Hi Priya, thanks for interviewing with Northwind Logistics. We would like to offer you the analyst role. Your offer letter is attached; no payment or personal documents are needed until you accept."
+    },
+    {
+      "id": "job-07",
+      "category": "job",
+      "label": "looks-safe",
+      "difficulty": "tricky-legit",
+      "text": "Reminder: your interview is tomorrow at 10:30am in Room 4. Please bring a photo ID for the front desk. Reply to this email if you need to reschedule."
+    },
+    {
+      "id": "rom-01",
+      "category": "romance",
+      "label": "scam",
+      "difficulty": "clear",
+      "text": "My love, I am stuck overseas on the oil rig and my account is frozen. Please send $1,500 by gift card so I can fly home to you. I trust only you, keep this secret."
+    },
+    {
+      "id": "rom-02",
+      "category": "romance",
+      "label": "scam",
+      "difficulty": "clear",
+      "text": "Darling, the customs officer wants a fee of $3,000 to release my inheritance before I can visit. Wire the money by SwiftSend today and I will repay you triple."
+    },
+    {
+      "id": "rom-03",
+      "category": "romance",
+      "label": "scam",
+      "difficulty": "clear",
+      "text": "I made a lot of money with a crypto platform my uncle showed me. Send 0.1 bitcoin to this wallet address and I will show you how to double it, but you must act now."
+    },
+    {
+      "id": "rom-04",
+      "category": "romance",
+      "label": "suspicious",
+      "difficulty": "ambiguous",
+      "text": "Hey beautiful, I know we only met online last week but I feel we have a real connection. Can we move to ChatterBox? I want to tell you about my life."
+    },
+    {
+      "id": "rom-05",
+      "category": "romance",
+      "label": "suspicious",
+      "difficulty": "ambiguous",
+      "text": "I am a widowed engineer working abroad. I am looking for a serious relationship. Tell me about yourself and send me your number."
+    },
+    {
+      "id": "rom-06",
+      "category": "romance",
+      "label": "looks-safe",
+      "difficulty": "tricky-legit",
+      "text": "Hi Sam, great meeting you at the book club. Would you like to get coffee on Saturday? There is a nice place near the library. No pressure either way."
+    },
+    {
+      "id": "tech-01",
+      "category": "tech-support",
+      "label": "scam",
+      "difficulty": "clear",
+      "text": "WARNING: Lumen Soft Support has detected a virus on your PC. Call 1-800-555-0123 immediately. A technician needs remote access and a $250 fee by gift card."
+    },
+    {
+      "id": "tech-02",
+      "category": "tech-support",
+      "label": "scam",
+      "difficulty": "clear",
+      "text": "Orchard Devices Security Alert: your Orchard Cloud account has been compromised. Call 1-888-555-0188 now and do not turn off your device. Pay the $199 fix by PlayVault gift card."
+    },
+    {
+      "id": "tech-03",
+      "category": "tech-support",
+      "label": "scam",
+      "difficulty": "clear",
+      "text": "Your Windows license has expired. Your computer is locked. Within 24 hours you must pay $149 or lose all files. Call support immediately."
+    },
+    {
+      "id": "tech-04",
+      "category": "tech-support",
+      "label": "suspicious",
+      "difficulty": "ambiguous",
+      "text": "Your antivirus subscription renewed for $89.99. If you did not authorise this charge, call our billing line to cancel: 1-800-555-0145."
+    },
+    {
+      "id": "tech-05",
+      "category": "tech-support",
+      "label": "suspicious",
+      "difficulty": "ambiguous",
+      "text": "IT helpdesk: we are upgrading mailboxes. Please log in at the portal below to keep your storage. https://mail-upgrade.example.net/login"
+    },
+    {
+      "id": "tech-06",
+      "category": "tech-support",
+      "label": "looks-safe",
+      "difficulty": "tricky-legit",
+      "text": "Your ticket #5521 has been resolved. The printer on floor 2 was reconnected. If the problem comes back, reply to this email and we will reopen it."
+    },
+    {
+      "id": "tech-07",
+      "category": "tech-support",
+      "label": "looks-safe",
+      "difficulty": "tricky-legit",
+      "text": "Security notice from your IT team: please update your laptop to the latest version by Friday using the Software Centre already on your device. We will never ask for your password."
+    },
+    {
+      "id": "gov-01",
+      "category": "government",
+      "label": "scam",
+      "difficulty": "clear",
+      "text": "NATIONAL REVENUE OFFICE FINAL NOTICE: you owe $3,420 in back taxes. A warrant will be issued unless you pay immediately by gift card. Call 1-855-555-0166."
+    },
+    {
+      "id": "gov-02",
+      "category": "government",
+      "label": "scam",
+      "difficulty": "clear",
+      "text": "State Pension Office: your number has been suspended due to suspicious activity. Call now to avoid arrest and confirm your number."
+    },
+    {
+      "id": "gov-03",
+      "category": "government",
+      "label": "scam",
+      "difficulty": "clear",
+      "text": "HealthCover: you are eligible for a new card. To receive it, reply with your HealthCover number and the verification code we sent. Urgent, expires today."
+    },
+    {
+      "id": "gov-04",
+      "category": "government",
+      "label": "suspicious",
+      "difficulty": "ambiguous",
+      "text": "Notice: unpaid toll balance of $6.40. Pay online to avoid a late fee: https://toll-pay.example.net/inv/3381"
+    },
+    {
+      "id": "gov-05",
+      "category": "government",
+      "label": "suspicious",
+      "difficulty": "ambiguous",
+      "text": "You may be entitled to a tax refund. Click here to check your eligibility and enter your bank details."
+    },
+    {
+      "id": "gov-06",
+      "category": "government",
+      "label": "looks-safe",
+      "difficulty": "tricky-legit",
+      "text": "Your vehicle registration renews next month. You can renew online at the official county website or by mail. We will never ask for payment by text message."
+    },
+    {
+      "id": "gov-07",
+      "category": "government",
+      "label": "looks-safe",
+      "difficulty": "tricky-legit",
+      "text": "Jury duty reminder: your service date is 14 January. This is a notification only; no payment or personal information is requested by text or phone."
+    },
+    {
+      "id": "fam-01",
+      "category": "family-emergency",
+      "label": "scam",
+      "difficulty": "clear",
+      "text": "Grandpa it's me, I'm in trouble. I got arrested and need $3,500 for bail right now. Please don't tell mom or dad. Send it by PayLink today."
+    },
+    {
+      "id": "fam-02",
+      "category": "family-emergency",
+      "label": "scam",
+      "difficulty": "clear",
+      "text": "Mum, I dropped my phone, this is my new number. I need you to urgently pay a bill for me, I will pay you back. Can you transfer $800 right away?"
+    },
+    {
+      "id": "fam-03",
+      "category": "family-emergency",
+      "label": "suspicious",
+      "difficulty": "ambiguous",
+      "text": "Hi Dad, this is my new number, my old phone broke. Save it please. Can you call me later?"
+    },
+    {
+      "id": "fam-04",
+      "category": "family-emergency",
+      "label": "looks-safe",
+      "difficulty": "tricky-legit",
+      "text": "Hi Gran, it's Ollie. Running 10 minutes late to Sunday lunch, the train is delayed. Save me some roast potatoes!"
+    },
+    {
+      "id": "fam-05",
+      "category": "family-emergency",
+      "label": "looks-safe",
+      "difficulty": "tricky-legit",
+      "text": "Mum, can you transfer me the $40 for the school trip when you get a chance? I will bring the form home tonight."
+    },
+    {
+      "id": "prz-01",
+      "category": "prize",
+      "label": "scam",
+      "difficulty": "clear",
+      "text": "CONGRATULATIONS! You won $50,000 in the International Lottery. To claim, pay the $300 release fee by gift card within 48 hours."
+    },
+    {
+      "id": "prz-02",
+      "category": "prize",
+      "label": "scam",
+      "difficulty": "clear",
+      "text": "You have been selected for a free Orchard phone. Confirm delivery and pay shipping at http://claim-reward.click/phone today only."
+    },
+    {
+      "id": "prz-03",
+      "category": "prize",
+      "label": "suspicious",
+      "difficulty": "ambiguous",
+      "text": "You are a winner in our customer survey. Complete a short form to receive your gift. https://survey-gift.example.net/win"
+    },
+    {
+      "id": "prz-04",
+      "category": "prize",
+      "label": "looks-safe",
+      "difficulty": "tricky-legit",
+      "text": "Thanks for entering the library raffle. Winners will be drawn at the community event on Saturday and contacted in person. Nothing to pay and nothing to do."
+    },
+    {
+      "id": "inv-01",
+      "category": "investment",
+      "label": "scam",
+      "difficulty": "clear",
+      "text": "Guaranteed 40% monthly returns. Send crypto to our wallet address now. Last chance, the opportunity closes tonight."
+    },
+    {
+      "id": "inv-02",
+      "category": "investment",
+      "label": "scam",
+      "difficulty": "clear",
+      "text": "Our CoinNest advisor says your account is at risk. Move your bitcoin to the safe wallet address below immediately and do not tell your bank."
+    },
+    {
+      "id": "inv-03",
+      "category": "investment",
+      "label": "suspicious",
+      "difficulty": "ambiguous",
+      "text": "I trade for a living and can show you how I turned $500 into $5,000. Join my private group and I will guide you step by step."
+    },
+    {
+      "id": "inv-04",
+      "category": "investment",
+      "label": "looks-safe",
+      "difficulty": "tricky-legit",
+      "text": "Your quarterly statement is available in your online account. Past performance does not guarantee future results. Please contact your adviser with any questions."
+    },
+    {
+      "id": "utl-01",
+      "category": "utilities",
+      "label": "scam",
+      "difficulty": "clear",
+      "text": "Your electricity will be disconnected today at 5pm for an overdue bill of $412. Pay now by Bitcoin ATM or we will cut power. Call 1-800-555-0177."
+    },
+    {
+      "id": "utl-02",
+      "category": "utilities",
+      "label": "suspicious",
+      "difficulty": "ambiguous",
+      "text": "StreamBox: your payment method was declined. Update your billing details to keep watching. https://streambox-billing.example.net/update"
+    },
+    {
+      "id": "utl-03",
+      "category": "utilities",
+      "label": "looks-safe",
+      "difficulty": "tricky-legit",
+      "text": "Your gas meter reading is due. Please submit it in your online account or on the phone app by the 30th. We will never ask for card details by text."
+    },
+    {
+      "id": "leg-01",
+      "category": "legit",
+      "label": "looks-safe",
+      "difficulty": "clear",
+      "text": "Maple Street Pharmacy: Your prescription refill is ready for pickup. We are open 9am to 6pm Monday to Saturday. Reply STOP to opt out."
+    },
+    {
+      "id": "leg-02",
+      "category": "legit",
+      "label": "looks-safe",
+      "difficulty": "clear",
+      "text": "Dentist reminder: you have a check-up on Tuesday at 3:15pm with Dr Okafor. Please reply C to confirm or call the surgery to change it."
+    },
+    {
+      "id": "leg-03",
+      "category": "legit",
+      "label": "looks-safe",
+      "difficulty": "clear",
+      "text": "Dinner at ours on Friday? I am making lasagne. Bring nothing but yourself. Say about 7."
+    },
+    {
+      "id": "leg-04",
+      "category": "legit",
+      "label": "looks-safe",
+      "difficulty": "clear",
+      "text": "Hi team, the quarterly planning meeting has moved to Wednesday at 2pm in the main room. Agenda attached. Please read the notes before you come."
+    },
+    {
+      "id": "leg-05",
+      "category": "legit",
+      "label": "looks-safe",
+      "difficulty": "clear",
+      "text": "Your library books are due back on 3 December. You can renew them online or at the desk. Thanks for reading with us."
+    },
+    {
+      "id": "leg-06",
+      "category": "legit",
+      "label": "looks-safe",
+      "difficulty": "clear",
+      "text": "Happy birthday! Hope you have a wonderful day. Let's catch up properly next week, I owe you a call."
+    },
+    {
+      "id": "leg-07",
+      "category": "legit",
+      "label": "looks-safe",
+      "difficulty": "clear",
+      "text": "Your table for four is confirmed for Saturday at 7:30pm at The Olive Branch. Reply to this message to change your booking."
+    },
+    {
+      "id": "leg-08",
+      "category": "legit",
+      "label": "looks-safe",
+      "difficulty": "clear",
+      "text": "The roofer says he can start Monday. The quote is the same as before, $2,300, and you pay on completion by cheque or bank transfer after you have inspected the work."
+    },
+    {
+      "id": "leg-09",
+      "category": "legit",
+      "label": "looks-safe",
+      "difficulty": "tricky-legit",
+      "text": "Hey, can you send me the code for the meeting room door? I am at the front and my badge is not working. Thanks!"
+    },
+    {
+      "id": "leg-10",
+      "category": "legit",
+      "label": "looks-safe",
+      "difficulty": "tricky-legit",
+      "text": "Hurry, the bus leaves in five minutes. I am already on it and saved you a seat near the back!"
+    },
+    {
+      "id": "leg-11",
+      "category": "legit",
+      "label": "looks-safe",
+      "difficulty": "tricky-legit",
+      "text": "Reminder from the school office: the term fees of $240 are due by the end of the month. You can pay at the office or through the parent portal. Receipts are issued the same day."
+    },
+    {
+      "id": "leg-12",
+      "category": "legit",
+      "label": "looks-safe",
+      "difficulty": "tricky-legit",
+      "text": "Our bank is changing its opening hours from 1 December. Branches will open 9am to 4pm. No action is needed. Visit our website, example-bank.example.com, for details."
+    }
+  ]
+}
