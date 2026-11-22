@@ -15,6 +15,8 @@ import { SAMPLES } from "./core/samples.ts";
 import type { ImageInput, RoutingConfig, Verdict, VerdictLabel, VerdictSource } from "./core/types.ts";
 import type { GenerativeModel } from "firebase/ai";
 import {
+  DEVICE_STATUS,
+  DEVICE_STATUS_CHECKING,
   NOT_SENT,
   SOURCE_BADGE,
   VERDICT_HEADLINE,
@@ -107,14 +109,8 @@ $("theme").addEventListener("click", () => {
 // ---------- On-device status and first-run download ----------
 
 async function refreshDeviceStatus(): Promise<OnDeviceAvailability> {
-  const a = await detectOnDevice();
-  const text: Record<OnDeviceAvailability, string> = {
-    ready: "Private checking is on. Your message stays on this device.",
-    "needs-download": "Private AI checking is not turned on yet. It needs a one-time download.",
-    downloading: "Private AI checking is downloading. This can take a few minutes.",
-    unavailable: "Private AI checking is not available in this browser. The built-in rules still work, even offline. For on-device AI, use a recent desktop Chrome.",
-  };
-  $("device-status").textContent = text[a] + (isCloudReady(firebase) ? "" : " The optional cloud check is not set up in this copy.");
+  const a = await detectOnDevice(); // bounded by ON_DEVICE_AVAILABILITY_TIMEOUT_MS; a hung Prompt API gives "no-response"
+  $("device-status").textContent = DEVICE_STATUS[a] + (isCloudReady(firebase) ? "" : " The optional cloud check is not set up in this copy.");
   $("download").hidden = a !== "needs-download";
   return a;
 }
@@ -400,6 +396,7 @@ checkBtn.addEventListener("click", () => void runCheck());
 initTheme();
 showNetwork();
 showCount();
+$("device-status").textContent = DEVICE_STATUS_CHECKING;
 void (async () => {
   await refreshDeviceStatus();
   config = await fetchRoutingConfig(firebase);

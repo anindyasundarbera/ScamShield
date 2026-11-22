@@ -27,7 +27,15 @@ export const SCAMSHIELD_SDK = "firebase@13.4.0 (firebase/ai hybrid inference)";
 export const DEFAULT_CLOUD_MODEL_ID = "gemini-3.5-flash-lite";
 
 export type AppCheckState = "not-configured" | "recaptcha-enterprise" | "debug-localhost";
-export type OnDeviceAvailability = "ready" | "needs-download" | "downloading" | "unavailable";
+/**
+ * "no-response": the browser has a Prompt API but `LanguageModel.availability()` did not answer within
+ * ON_DEVICE_AVAILABILITY_TIMEOUT_MS (seen in Chrome when the built-in AI flags are off). Treated like
+ * "unavailable": the rules-only path is used and the cloud is only offered.
+ */
+export type OnDeviceAvailability = "ready" | "needs-download" | "downloading" | "unavailable" | "no-response";
+
+/** The one place the Prompt API availability timeout is set. */
+export const ON_DEVICE_AVAILABILITY_TIMEOUT_MS = 5_000;
 
 export interface FirebaseHandle {
   /** false when no VITE_FIREBASE_* config was supplied: on-device + rules still work, cloud is disabled. */
@@ -155,11 +163,39 @@ export function buildContent(text: string, image?: ImageInput): string | Array<s
   return [lead, { inlineData: { mimeType: image.mimeType, data: image.data } }];
 }
 
-export async function detectOnDevice(withImage = false): Promise<OnDeviceAvailability> {
+const TIMED_OUT = Symbol("timed-out");
+
+/** Resolves to TIMED_OUT if `p` has not settled after `ms`. Rejections pass through. Never leaves a timer behind. */
+export function withTimeout<T>(p: Promise<T>, ms: number): Promise<T | typeof TIMED_OUT> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<typeof TIMED_OUT>((resolve) => { timer = setTimeout(() => resolve(TIMED_OUT), ms); });
+  return Promise.race([p, timeout]).finally(() => clearTimeout(timer));
+}
+
+/**
+ * An availability() call that timed out and is still pending. While it is, later checks answer "no-response"
+ * at once instead of each waiting out the timeout again. Cleared if the browser ever answers it.
+ */
+let hungProbe: Promise<unknown> | null = null;
+
+/** Test hook: forget a hung availability() call. */
+export function resetOnDeviceProbe(): void {
+  hungProbe = null;
+}
+
+export async function detectOnDevice(withImage = false, timeoutMs = ON_DEVICE_AVAILABILITY_TIMEOUT_MS): Promise<OnDeviceAvailability> {
   const lm = (globalThis as { LanguageModel?: { availability(o?: unknown): Promise<string> } }).LanguageModel;
   if (!lm) return "unavailable";
+  if (hungProbe) return "no-response";
   try {
-    const a = await lm.availability(withImage ? EXPECTED_IO_IMAGE : EXPECTED_IO);
+    const probe = Promise.resolve(lm.availability(withImage ? EXPECTED_IO_IMAGE : EXPECTED_IO));
+    const a = await withTimeout(probe, timeoutMs);
+    if (a === TIMED_OUT) {
+      hungProbe = probe;
+      const clear = () => { if (hungProbe === probe) hungProbe = null; };
+      probe.then(clear, clear);
+      return "no-response";
+    }
     if (a === "available") return "ready";
     if (a === "downloadable") return "needs-download";
     if (a === "downloading") return "downloading";
@@ -203,7 +239,12 @@ export function makeLocalRunner(h: FirebaseHandle, getModel: () => GenerativeMod
     const availability = await detectOnDevice(!!image);
     if (availability !== "ready") {
       const what = image ? "Reading screenshots on this device" : "On-device AI";
-      return { status: "unavailable", detail: availability === "unavailable" ? `${what} is not available in this browser.` : "On-device AI needs to be enabled first." };
+      const detail = availability === "unavailable"
+        ? `${what} is not available in this browser.`
+        : availability === "no-response"
+          ? "On-device AI did not respond in this browser."
+          : "On-device AI needs to be enabled first.";
+      return { status: "unavailable", detail };
     }
     // The shared (text-only) model is reused for text; screenshots need a model created with image input.
     const model = image ? createLocalModel(h, config, true) : (getModel() ?? createLocalModel(h, config));

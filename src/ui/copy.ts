@@ -2,6 +2,7 @@
 import { MAX_MODEL_INPUT_CHARS } from "../core/pipeline.ts";
 import type { CloudOfferReason } from "../core/routing.ts";
 import type { ImageInput, RedFlagTag, Verdict, VerdictLabel, VerdictSource } from "../core/types.ts";
+import type { OnDeviceAvailability } from "../core/firebase.ts";
 
 export const VERDICT_HEADLINE: Record<VerdictLabel, string> = {
   scam: "Likely a scam",
@@ -19,6 +20,17 @@ export const SOURCE_BADGE: Record<VerdictSource, { label: string; detail: string
   "on-device": { label: "ON YOUR DEVICE", detail: "Checked privately here. Your message did not leave this device." },
   cloud: { label: "CLOUD (ASKED BY YOU)", detail: "You chose to send this message to Google's cloud AI for a second opinion." },
   "rules-only": { label: "RULES ONLY", detail: "Checked with simple built-in rules. No AI read this message." },
+};
+
+/** Shown while the first availability check runs (it can take up to the Prompt API timeout). */
+export const DEVICE_STATUS_CHECKING = "Checking whether private AI checking is available in this browser…";
+
+export const DEVICE_STATUS: Record<OnDeviceAvailability, string> = {
+  ready: "Private checking is on. Your message stays on this device.",
+  "needs-download": "Private AI checking is not turned on yet. It needs a one-time download.",
+  downloading: "Private AI checking is downloading. This can take a few minutes.",
+  unavailable: "Private AI checking is not available in this browser. The built-in rules still work, even offline. For on-device AI, use a recent desktop Chrome.",
+  "no-response": "Private AI checking did not respond in this browser, so it is switched off for now. The built-in rules still work, even offline. If you use Chrome, check that its built-in AI is turned on, then reload.",
 };
 
 export const WHY_OFFER: Record<CloudOfferReason, string> = {
