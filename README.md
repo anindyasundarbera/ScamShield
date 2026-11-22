@@ -4,7 +4,7 @@ A **verdict-first** scam checker for older adults and their families. Paste a su
 
 Built for the #BuildHybridAI 2026 hackathon with Firebase AI Logic hybrid inference. Licensed Apache-2.0.
 
-> Status: scaffold (WO-060). The pipeline works end to end; polished UX comes later. No detection accuracy has been measured, so none is claimed.
+> Status: WO-061 UX. Large-type, high-contrast UI (light/dark, 375px up) with paste or screenshot input, verdict card, source badge, offline indicator, consent modal showing exactly what would be sent, family share note, a localStorage-only "cloud checks avoided" counter, six built-in samples and a first-run model download UI. No detection accuracy has been measured, so none is claimed. Screenshots are in `demo/`.
 
 ## Where Firebase AI Logic is used
 

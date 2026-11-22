@@ -3,51 +3,152 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="description" content="Check a suspicious text, email or screenshot. Get a clear answer first, and what to do next." />
   <title>ScamShield</title>
-  <style>
-    :root { --bg:#f7f8fa; --fg:#14213d; --card:#fff; --line:#d5dae3; --scam:#b00020; --sus:#8a5a00; --safe:#146c2e; --accent:#1d4ed8; }
-    @media (prefers-color-scheme: dark) { :root { --bg:#10131a; --fg:#eef1f7; --card:#181d27; --line:#2d3546; --scam:#ff6b7f; --sus:#f5b84b; --safe:#5fd88a; --accent:#7ea2ff; } }
-    * { box-sizing: border-box; }
-    body { margin:0; background:var(--bg); color:var(--fg); font:18px/1.5 system-ui, sans-serif; }
-    main { max-width: 42rem; margin: 0 auto; padding: 1rem; }
-    h1 { margin:.5rem 0 0; } .tag { color:inherit; opacity:.8; margin:0 0 1rem; }
-    textarea { width:100%; min-height:9rem; font:inherit; padding:.75rem; border:2px solid var(--line); border-radius:.5rem; background:var(--card); color:inherit; }
-    button { font:inherit; padding:.7rem 1.1rem; border-radius:.5rem; border:2px solid var(--accent); background:var(--accent); color:#fff; cursor:pointer; margin:.5rem .5rem 0 0; }
-    button.secondary { background:transparent; color:var(--accent); }
-    button:disabled { opacity:.5; cursor:not-allowed; }
-    :focus-visible { outline:3px solid var(--sus); outline-offset:2px; }
-    .card { background:var(--card); border:2px solid var(--line); border-radius:.75rem; padding:1rem; margin-top:1rem; }
-    .verdict { font-size:2rem; font-weight:800; margin:0; }
-    .verdict[data-v="scam"] { color:var(--scam); } .verdict[data-v="suspicious"] { color:var(--sus); } .verdict[data-v="looks-safe"] { color:var(--safe); }
-    .badge { display:inline-block; border:2px solid currentColor; border-radius:999px; padding:.1rem .7rem; font-size:.85rem; font-weight:700; letter-spacing:.04em; }
-    .status { font-size:.9rem; opacity:.85; } .chips span { display:inline-block; background:var(--bg); border:1px solid var(--line); border-radius:.4rem; padding:0 .5rem; margin:0 .4rem .4rem 0; font-size:.85rem; }
-    [hidden] { display:none !important; }
-  </style>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 4 7v8c0 7.5 5 12.7 12 15 7-2.3 12-7.5 12-15V7z' fill='%231d4ed8'/%3E%3Cpath d='m10.5 16 4 4 7-8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
 </head>
 <body>
-  <main>
-    <h1>ScamShield</h1>
-    <p class="tag">Paste a suspicious text or email. You get a verdict first.</p>
-    <p class="status" id="device-status" role="status"></p>
-    <button id="enable-device" class="secondary" type="button" hidden>Enable on-device AI</button>
-    <label for="msg"><strong>Message to check</strong></label>
-    <textarea id="msg" placeholder="Paste the message here"></textarea>
-    <div><button id="check" type="button">Check message</button></div>
+  <a class="skip" href="#msg">Skip to the message box</a>
+  <header class="top">
+    <div class="wrap top-row">
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 4 7v8c0 7.5 5 12.7 12 15 7-2.3 12-7.5 12-15V7z" fill="currentColor"/><path d="m10.5 16 4 4 7-8" fill="none" stroke="var(--on-accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="brand-name">ScamShield</span>
+      </div>
+      <div class="top-tools">
+        <p id="net-pill" class="pill" role="status"><span class="dot" aria-hidden="true"></span><span id="net-text">Checking connection…</span></p>
+        <button id="theme" class="ghost" type="button" aria-pressed="false">Dark mode</button>
+      </div>
+    </div>
+  </header>
 
-    <section id="result" class="card" aria-live="polite" hidden>
-      <p class="verdict" id="verdict"></p>
-      <p><span class="badge" id="source"></span> <span class="status" id="confidence"></span></p>
-      <ul id="reasons"></ul>
-      <p class="chips" id="tags"></p>
-      <p class="status" id="note"></p>
-      <div id="consent" hidden>
-        <p><strong id="consent-why"></strong> Sending this message to Google's cloud AI is optional. Nothing is sent unless you choose to.</p>
-        <button id="consent-yes" type="button">Send this message to the cloud check</button>
-        <button id="consent-no" class="secondary" type="button">No, keep it on my device</button>
+  <main class="wrap" id="main">
+    <section class="hero">
+      <h1>Not sure about a message?<br />Check it here first.</h1>
+      <p class="lead">Paste a text or email, or add a screenshot. You get a clear answer first, then what to do next. Nothing is sent over the internet unless you say so.</p>
+    </section>
+
+    <section class="card" id="device-card" aria-labelledby="device-h">
+      <h2 id="device-h">Private checking on this device</h2>
+      <p id="device-status" role="status"></p>
+      <div id="download" hidden>
+        <p class="hint">One-time download. It can be large, so use Wi-Fi. Your messages are never part of it.</p>
+        <button id="enable-device" class="btn primary" type="button">Download and turn on private checking</button>
+        <div id="progress-wrap" hidden>
+          <progress id="progress" max="100" value="0" aria-labelledby="progress-text"></progress>
+          <p id="progress-text" class="hint" role="status"></p>
+        </div>
       </div>
     </section>
-    <p class="status">ScamShield gives guidance, not a guarantee. If money or accounts are at stake, call the organisation using a number you look up yourself.</p>
+
+    <section class="card" aria-labelledby="in-h">
+      <h2 id="in-h">1. The message</h2>
+      <label for="msg" class="field-label">Paste the text or email here</label>
+      <textarea id="msg" rows="6" placeholder="For example: &quot;Your account has been locked. Click here to fix it…&quot;" autocomplete="off" spellcheck="false"></textarea>
+
+      <p class="field-label" id="shot-label">Or add a screenshot</p>
+      <div id="drop" class="drop" aria-labelledby="shot-label">
+        <p>Drag a picture here, paste one, or</p>
+        <label class="btn secondary file-btn" for="file">Choose a picture<input id="file" type="file" accept="image/jpeg,image/png" /></label>
+        <p class="hint">JPEG or PNG, up to 6 MB.</p>
+      </div>
+      <p id="image-error" class="error" role="alert" hidden></p>
+      <div id="preview" class="preview" hidden>
+        <img id="preview-img" alt="Preview of the screenshot you chose" />
+        <div>
+          <p id="preview-name" class="strong"></p>
+          <button id="remove-img" class="btn secondary small" type="button">Remove picture</button>
+        </div>
+      </div>
+
+      <details class="samples" id="samples-box">
+        <summary>No message handy? Try an example</summary>
+        <ul id="samples" class="sample-list"></ul>
+      </details>
+
+      <div class="actions">
+        <button id="check" class="btn primary big" type="button">Check this message</button>
+        <button id="clear" class="btn secondary" type="button">Start over</button>
+      </div>
+    </section>
+
+    <section id="result" class="card result" tabindex="-1" aria-label="Result" hidden>
+      <p id="announce" class="sr" role="status"></p>
+      <div id="checking" class="checking" hidden><span class="spinner" aria-hidden="true"></span> Checking…</div>
+      <div id="verdict-box" hidden>
+        <div class="verdict-head" id="verdict-head" data-v="scam">
+          <span class="verdict-icon" id="verdict-icon" aria-hidden="true"></span>
+          <div>
+            <h2 class="verdict" id="verdict"></h2>
+            <p class="subline" id="subline"></p>
+          </div>
+        </div>
+        <p class="source-row"><span class="badge" id="source"></span> <span class="hint" id="source-detail"></span></p>
+        <p class="hint" id="sureness"></p>
+
+        <h3 id="why-h">Why we think so</h3>
+        <ul id="reasons" class="reasons"></ul>
+
+        <div id="offer" class="offer" hidden>
+          <h3>Want a second opinion?</h3>
+          <p id="offer-why"></p>
+          <p>You can ask Google's cloud AI. <strong>We will show you exactly what is sent, and nothing leaves this device until you agree.</strong></p>
+          <div class="actions">
+            <button id="offer-open" class="btn primary" type="button">See what would be sent</button>
+            <button id="offer-no" class="btn secondary" type="button">No thanks, keep it on my device</button>
+          </div>
+          <p id="offer-note" class="hint"></p>
+        </div>
+
+        <h3 id="next-h">What to do next</h3>
+        <ol id="next" class="next"></ol>
+
+        <div class="share" id="share">
+          <h3>Tell someone you trust</h3>
+          <p class="hint">Copy a short note for a family chat or email.</p>
+          <label class="check"><input type="checkbox" id="share-msg" /> Also include the message itself</label>
+          <label for="share-text" class="sr">Family summary</label>
+          <textarea id="share-text" rows="10" readonly></textarea>
+          <button id="copy" class="btn secondary" type="button">Copy this note</button>
+          <span id="copy-status" class="hint" role="status"></span>
+        </div>
+      </div>
+      <p class="fine">ScamShield gives guidance, not a guarantee. If money or accounts are involved, call the organisation on a number you look up yourself.</p>
+    </section>
+
+    <section class="stats card" aria-label="Privacy counter">
+      <p><strong id="avoided">0</strong> <span id="avoided-label">cloud checks avoided</span></p>
+      <p class="hint">Counted only on this device. It is never sent anywhere.</p>
+    </section>
+
+    <footer class="foot">
+      <p>Built for #BuildHybridAI 2026 with Firebase AI Logic. On-device first, cloud only with your permission.</p>
+    </footer>
   </main>
+
+  <dialog id="consent" aria-labelledby="consent-h" aria-describedby="consent-d">
+    <form method="dialog" id="consent-form">
+      <h2 id="consent-h">Send this to the cloud?</h2>
+      <p id="consent-d">This will send the following to Google's cloud AI (Gemini, through Firebase) to get a second opinion.</p>
+      <ul id="payload-list" class="payload"></ul>
+      <div class="payload-box">
+        <p class="strong">Exactly what will be sent</p>
+        <pre id="payload-text" tabindex="0"></pre>
+        <img id="payload-img" alt="The screenshot that would be sent" hidden />
+        <p id="payload-trunc" class="hint" hidden></p>
+      </div>
+      <p class="strong">Not sent</p>
+      <ul id="not-sent" class="payload"></ul>
+      <p id="consent-note" class="error" hidden></p>
+      <div class="actions">
+        <button id="consent-yes" class="btn primary" type="button">Yes, send it for this one check</button>
+        <button id="consent-no" class="btn secondary" type="button" autofocus>No, do not send</button>
+      </div>
+      <p class="hint">This permission is for this one message only.</p>
+    </form>
+  </dialog>
+
   <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

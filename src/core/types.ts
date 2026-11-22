@@ -29,3 +29,11 @@ export interface RoutingConfig {
   confidenceThreshold: number;
   promptVersion: string;
 }
+
+/** A screenshot the user chose. Sent only inline (base64), never uploaded anywhere by the app. */
+export interface ImageInput {
+  mimeType: "image/jpeg" | "image/png";
+  /** base64 without the data: prefix */
+  data: string;
+  name?: string;
+}

@@ -18,7 +18,7 @@ import {
   type AI,
   type GenerativeModel,
 } from "firebase/ai";
-import { RED_FLAG_TAGS, type RoutingConfig, type VerdictSource } from "./types.ts";
+import { RED_FLAG_TAGS, type ImageInput, type RoutingConfig, type VerdictSource } from "./types.ts";
 import { DEFAULT_ROUTING_CONFIG, REMOTE_CONFIG_KEYS, assertCloudAllowed, parseModelVerdict, sanitizeRoutingConfig, type CloudConsent, type LocalOutcome } from "./routing.ts";
 import { systemPromptFor } from "./prompts.ts";
 import type { CloudResult } from "./pipeline.ts";
@@ -141,12 +141,25 @@ export async function fetchRoutingConfig(h: FirebaseHandle): Promise<RoutingConf
 // ---------- On-device ----------
 
 const EXPECTED_IO = { expectedInputs: [{ type: "text" as const, languages: ["en"] }], expectedOutputs: [{ type: "text" as const, languages: ["en"] }] };
+const EXPECTED_IO_IMAGE = {
+  expectedInputs: [{ type: "text" as const, languages: ["en"] }, { type: "image" as const }],
+  expectedOutputs: EXPECTED_IO.expectedOutputs,
+};
 
-export async function detectOnDevice(): Promise<OnDeviceAvailability> {
+/** Text, or text plus one inline image part (the only way images reach any model here). */
+export function buildContent(text: string, image?: ImageInput): string | Array<string | { inlineData: { mimeType: string; data: string } }> {
+  if (!image) return text;
+  const lead = text.trim()
+    ? `Check this screenshot of a message, together with this extra text from the user:\n${text}`
+    : "Check the message shown in this screenshot.";
+  return [lead, { inlineData: { mimeType: image.mimeType, data: image.data } }];
+}
+
+export async function detectOnDevice(withImage = false): Promise<OnDeviceAvailability> {
   const lm = (globalThis as { LanguageModel?: { availability(o?: unknown): Promise<string> } }).LanguageModel;
   if (!lm) return "unavailable";
   try {
-    const a = await lm.availability(EXPECTED_IO);
+    const a = await lm.availability(withImage ? EXPECTED_IO_IMAGE : EXPECTED_IO);
     if (a === "available") return "ready";
     if (a === "downloadable") return "needs-download";
     if (a === "downloading") return "downloading";
@@ -157,14 +170,14 @@ export async function detectOnDevice(): Promise<OnDeviceAvailability> {
 }
 
 /** ONLY_ON_DEVICE: cannot fall back to the cloud. The blocked baseUrl is defence in depth. */
-export function createLocalModel(h: FirebaseHandle, config: RoutingConfig): GenerativeModel {
+export function createLocalModel(h: FirebaseHandle, config: RoutingConfig, withImage = false): GenerativeModel {
   return getGenerativeModel(
     h.ai,
     {
       mode: InferenceMode.ONLY_ON_DEVICE,
       onDeviceParams: {
         createOptions: {
-          ...EXPECTED_IO,
+          ...(withImage ? EXPECTED_IO_IMAGE : EXPECTED_IO),
           initialPrompts: [{ role: "system", content: [{ type: "text", value: systemPromptFor(config.promptVersion) }] }],
         },
         promptOptions: { responseConstraint: VERDICT_SCHEMA as unknown as object },
@@ -186,13 +199,15 @@ export function mapInferenceSource(s: InferenceSource | undefined): Exclude<Verd
 }
 
 export function makeLocalRunner(h: FirebaseHandle, getModel: () => GenerativeModel | null) {
-  return async (text: string, config: RoutingConfig): Promise<LocalOutcome> => {
-    const availability = await detectOnDevice();
+  return async (text: string, config: RoutingConfig, image?: ImageInput): Promise<LocalOutcome> => {
+    const availability = await detectOnDevice(!!image);
     if (availability !== "ready") {
-      return { status: "unavailable", detail: availability === "unavailable" ? "On-device AI is not available in this browser." : "On-device AI needs to be enabled first." };
+      const what = image ? "Reading screenshots on this device" : "On-device AI";
+      return { status: "unavailable", detail: availability === "unavailable" ? `${what} is not available in this browser.` : "On-device AI needs to be enabled first." };
     }
-    const model = getModel() ?? createLocalModel(h, config);
-    const res = await model.generateContent(text);
+    // The shared (text-only) model is reused for text; screenshots need a model created with image input.
+    const model = image ? createLocalModel(h, config, true) : (getModel() ?? createLocalModel(h, config));
+    const res = await model.generateContent(buildContent(text, image) as Parameters<GenerativeModel["generateContent"]>[0]);
     const verdict = parseModelVerdict(res.response.text());
     return verdict ? { status: "ok", verdict } : { status: "error", detail: "On-device model returned an unusable answer." };
   };
@@ -222,9 +237,9 @@ export function createConsentedModel(h: FirebaseHandle, config: RoutingConfig, c
 }
 
 export function makeCloudRunner(h: FirebaseHandle, checkId: string) {
-  return async (text: string, config: RoutingConfig, consent: CloudConsent): Promise<CloudResult> => {
+  return async (text: string, config: RoutingConfig, consent: CloudConsent, image?: ImageInput): Promise<CloudResult> => {
     const model = createConsentedModel(h, config, consent, checkId);
-    const res = await model.generateContent(text);
+    const res = await model.generateContent(buildContent(text, image) as Parameters<GenerativeModel["generateContent"]>[0]);
     const verdict = parseModelVerdict(res.response.text());
     if (!verdict) throw new Error("The cloud model returned an unusable answer.");
     return { verdict, source: mapInferenceSource(res.response.inferenceSource) };
