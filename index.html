@@ -40,6 +40,12 @@
           <p id="progress-text" class="hint" role="status"></p>
         </div>
       </div>
+      <details class="settings" id="settings">
+        <summary>Settings</summary>
+        <label for="wait-select" class="field-label">Wait for on-device check</label>
+        <select id="wait-select" aria-describedby="wait-hint"></select>
+        <p id="wait-hint" class="hint">If the check on this device takes longer than this, you get the answer from the built-in rules instead. A slower computer may need longer. This choice is saved only in this browser.</p>
+      </details>
     </section>
 
     <section class="card" aria-labelledby="in-h">
@@ -76,6 +82,7 @@
     <section id="result" class="card result" tabindex="-1" aria-label="Result" hidden>
       <p id="announce" class="sr" role="status"></p>
       <div id="checking" class="checking" hidden><span class="spinner" aria-hidden="true"></span> Checking…</div>
+      <p id="still-checking" class="hint" aria-live="polite"></p>
       <div id="verdict-box" hidden>
         <div class="verdict-head" id="verdict-head" data-v="scam">
           <span class="verdict-icon" id="verdict-icon" aria-hidden="true"></span>

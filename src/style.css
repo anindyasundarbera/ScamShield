@@ -86,6 +86,10 @@ textarea:focus { border-color: var(--accent); }
 
 .samples { margin-top: 18px; border: 2px solid var(--line); border-radius: 12px; padding: 4px 16px; }
 .samples summary { cursor: pointer; font-weight: 700; padding: 12px 0; min-height: 48px; }
+.settings { margin-top: 12px; }
+.settings summary { cursor: pointer; font-weight: 700; padding: 12px 0; min-height: 48px; }
+.settings select { font: inherit; min-height: 52px; padding: 8px 12px; border: 2px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--fg); max-width: 100%; }
+.settings select:focus { border-color: var(--accent); }
 .sample-list { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 10px; }
 .sample-list button { width: 100%; text-align: left; font: inherit; background: var(--bg); color: var(--fg); border: 2px solid var(--line); border-radius: 10px; padding: 12px 14px; min-height: 56px; cursor: pointer; }
 .sample-list button:hover { border-color: var(--accent); }

@@ -35,6 +35,8 @@ Two things make the usual answer ("ask an AI chatbot") a poor fit:
 
 Around the verdict: paste, drag-and-drop or paste-a-screenshot input (JPEG/PNG up to 6 MB), six built-in made-up examples, an online/offline indicator, a "Tell someone you trust" note that leaves the message out unless you tick a box, a "cloud checks avoided" counter kept only in `localStorage`, light/dark themes, and a layout that works from 375 px wide.
 
+**How long it waits for the on-device model.** By default a check waits up to **15 seconds** for the on-device verdict; the live benchmark's click-to-verdict times were 4.1 s median, 5.6 s p90 and 11.1 s at most ([`evidence/wo062-live-on-device.json`](evidence/wo062-live-on-device.json)), so 15 s clears the slowest measured check with room to spare. Under **Settings** in the "Private checking on this device" card, "Wait for on-device check" offers 10, 15, 30 or 60 seconds (saved only in this browser's `localStorage`; any stored value is clamped to 5-120 s, and unreadable values fall back to 15 s). After 6 seconds without a verdict the result area calmly says "Still checking on this device…" (an `aria-live="polite"` region). If the wait runs out, the check shows the rules-only verdict, says the on-device check took too long, and offers the optional cloud check, exactly as when the model is unavailable.
+
 If the screenshot is the only input and no on-device model could read it, the app says "We could not read your screenshot" instead of showing the rules' empty result as "Looks safe" (the rules cannot see pixels).
 
 ## 3. Where Firebase AI Logic hybrid inference is used (runtime code paths)
@@ -43,15 +45,15 @@ All Firebase code is in one file, [`src/core/firebase.ts`](src/core/firebase.ts)
 
 | Runtime step | Firebase AI Logic call | Code | Called from |
 |---|---|---|---|
-| Init, in order | `initializeApp` → `initializeAppCheck` → `getAI(app, { backend: new GoogleAIBackend() })` | [`initFirebase`](src/core/firebase.ts#L88), `getAI` at [L117](src/core/firebase.ts#L117) | page load, [`main.ts`](src/main.ts) |
-| Is the on-device model there? | `LanguageModel.availability()` with a **5 s timeout** (`ON_DEVICE_AVAILABILITY_TIMEOUT_MS`) | [`detectOnDevice`](src/core/firebase.ts#L186) | page load and before every check |
-| Verdict on the device (every check) | `getGenerativeModel(ai, { mode: InferenceMode.ONLY_ON_DEVICE, onDeviceParams: { createOptions, promptOptions: { responseConstraint } } }, { baseUrl: <unroutable> })` then `generateContent` | [`createLocalModel`](src/core/firebase.ts#L209), [`makeLocalRunner`](src/core/firebase.ts#L237) | [`checkLocally`](src/core/pipeline.ts#L42) via [`main.ts` L377](src/main.ts#L377) |
+| Init, in order | `initializeApp` → `initializeAppCheck` → `getAI(app, { backend: new GoogleAIBackend() })` | [`initFirebase`](src/core/firebase.ts#L97), `getAI` at [L126](src/core/firebase.ts#L126) | page load, [`main.ts`](src/main.ts) |
+| Is the on-device model there? | `LanguageModel.availability()` with a **5 s timeout** (`ON_DEVICE_AVAILABILITY_TIMEOUT_MS`) | [`detectOnDevice`](src/core/firebase.ts#L195) | page load and before every check |
+| Verdict on the device (every check) | `getGenerativeModel(ai, { mode: InferenceMode.ONLY_ON_DEVICE, onDeviceParams: { createOptions, promptOptions: { responseConstraint } } }, { baseUrl: <unroutable> })` then `generateContent`, bounded by the user's wait setting (default **15 s**, `ON_DEVICE_GENERATION_TIMEOUT_MS` in [`src/core/wait.ts`](src/core/wait.ts), clamped to 5-120 s) | [`createLocalModel`](src/core/firebase.ts#L218), [`makeLocalRunner`](src/core/firebase.ts#L247) | [`checkLocally`](src/core/pipeline.ts#L42) via [`main.ts` L382](src/main.ts#L382) |
 | Screenshot on the device | same, with `expectedInputs: [text, image]` and an `inlineData` part | [`buildContent`](src/core/firebase.ts), `createLocalModel(..., withImage)` | same |
-| First-run model download | `model.initializeDeviceModel(onProgress)` | [`initializeDeviceModel`](src/core/firebase.ts#L227) | "Download and turn on private checking" button ([`main.ts` L127](src/main.ts#L127)), a user gesture as Chrome requires |
-| Consented cloud second opinion | `getGenerativeModel(ai, { mode: InferenceMode.PREFER_IN_CLOUD, inCloudParams: { model: "gemini-3.5-flash-lite", responseSchema, ... }, onDeviceParams })` | [`createConsentedModel`](src/core/firebase.ts#L263) (throws without a consent token for this check, and without App Check) | [`escalateToCloud`](src/core/pipeline.ts#L62) from the consent button ([`main.ts` L326](src/main.ts#L326)) |
-| Which model really answered | `response.inferenceSource` → `ON YOUR DEVICE` / `CLOUD (ASKED BY YOU)` badge | [`mapInferenceSource`](src/core/firebase.ts#L233), [`makeCloudRunner`](src/core/firebase.ts#L280) | result card |
-| Remote tuning | Remote Config `scamshield_confidence_threshold`, `scamshield_prompt_version` | [`fetchRoutingConfig`](src/core/firebase.ts#L130), clamped by [`sanitizeRoutingConfig`](src/core/routing.ts#L30) | page load (configured builds only) |
-| App Check | `ReCaptchaEnterpriseProvider` in production; debug token honoured on `localhost` only | [`initFirebase`](src/core/firebase.ts#L88) | before `getAI` |
+| First-run model download | `model.initializeDeviceModel(onProgress)` | [`initializeDeviceModel`](src/core/firebase.ts#L236) | "Download and turn on private checking" button ([`main.ts` L131](src/main.ts#L131)), a user gesture as Chrome requires |
+| Consented cloud second opinion | `getGenerativeModel(ai, { mode: InferenceMode.PREFER_IN_CLOUD, inCloudParams: { model: "gemini-3.5-flash-lite", responseSchema, ... }, onDeviceParams })` | [`createConsentedModel`](src/core/firebase.ts#L282) (throws without a consent token for this check, and without App Check) | [`escalateToCloud`](src/core/pipeline.ts#L62) from the consent button ([`main.ts` L330](src/main.ts#L330)) |
+| Which model really answered | `response.inferenceSource` → `ON YOUR DEVICE` / `CLOUD (ASKED BY YOU)` badge | [`mapInferenceSource`](src/core/firebase.ts#L242), [`makeCloudRunner`](src/core/firebase.ts#L299) | result card |
+| Remote tuning | Remote Config `scamshield_confidence_threshold`, `scamshield_prompt_version` | [`fetchRoutingConfig`](src/core/firebase.ts#L139), clamped by [`sanitizeRoutingConfig`](src/core/routing.ts#L30) | page load (configured builds only) |
+| App Check | `ReCaptchaEnterpriseProvider` in production; debug token honoured on `localhost` only | [`initFirebase`](src/core/firebase.ts#L97) | before `getAI` |
 
 Design choices:
 
@@ -68,7 +70,8 @@ flowchart LR
     IN --> AV{"LanguageModel.availability()<br/>5 s timeout"}
     AV -- available --> OD["Firebase AI Logic<br/>ONLY_ON_DEVICE<br/>Chrome built-in model"]
     AV -- "unavailable / no response" --> RO["Rules-only verdict"]
-    OD --> M["Merge: rules can raise,<br/>never lower, severity"]
+    OD -- "answer within the wait<br/>(default 15 s)" --> M["Merge: rules can raise,<br/>never lower, severity"]
+    OD -- "no answer in time" --> RO
     R --> M
     R --> RO
     M -- "confidence >= threshold" --> V["Verdict card<br/>ON YOUR DEVICE"]
@@ -96,6 +99,8 @@ src/core/samples.ts    six made-up example messages
 src/ui/copy.ts         all user-facing wording, next steps, family note, consent payload description
 src/ui/counter.ts      localStorage-only "cloud checks avoided" counter
 src/ui/image.ts        screenshot validation and encoding
+src/core/wait.ts       on-device wait: 15 s default, 5-120 s clamp, "still checking" notice
+src/ui/wait-setting.ts the wait setting in localStorage
 src/main.ts            UI wiring
 bench/                 72-message dataset, `npm run bench`, live Chrome runner (bench/live/)
 ```
@@ -109,7 +114,7 @@ Each row links to the test or evidence file. The "not covered" column is part of
 | The local phase cannot reach the cloud | Structural: `checkLocally` is given only a `runLocal` function; no cloud function exists in its scope. Test: [`consent.test.ts`](src/core/__tests__/consent.test.ts) "local phase never receives or calls a cloud function" | |
 | No cloud call without consent for **this** message | `escalateToCloud` and `createConsentedModel` call `assertCloudAllowed` before any I/O; a token for another check is rejected. Tests: [`consent.test.ts`](src/core/__tests__/consent.test.ts), [`image.test.ts`](src/core/__tests__/image.test.ts). Benchmark: 144 attempts per scenario with no or wrong consent, **0** cloud invocations ([`evidence/wo062-benchmark.json`](evidence/wo062-benchmark.json) → `pipeline_stubbed[*].consent_gate`) | Stubbed model in the benchmark scenarios |
 | Checking on the device makes **0 external requests** | Live run in Chrome 158, real UI, 72 messages: 3 page requests in total, all to `localhost`, 0 external (Playwright + CDP `Network.requestWillBeSent`). [`evidence/wo062-live-on-device.json`](evidence/wo062-live-on-device.json) → `phase_a_live_on_device.network` | Page-level traffic only, not Chrome's own browser-process traffic. Unconfigured build (no Remote Config / App Check traffic) |
-| Works with the network off | Same file, `phase_b_offline_on_device`: 12 checks with the browser offline: 11 on-device verdicts in 3.1-3.6 s, 0 new requests, 0 failed requests, UI showed "Offline. Checks still work on this device." | One offline check took 183 s and then fell back to a `RULES ONLY` verdict; on-device generation has no timeout yet |
+| Works with the network off | Same file, `phase_b_offline_on_device`: 12 checks with the browser offline: 11 on-device verdicts in 3.1-3.6 s, 0 new requests, 0 failed requests, UI showed "Offline. Checks still work on this device." | One offline check took 183 s and then fell back to a `RULES ONLY` verdict. Generation now has a timeout, default 15 s and user-adjustable (added after that run, not re-measured live) |
 | Without on-device AI, the rules still answer and the cloud is only offered | Same file, `phase_c_rules_only_in_browser`: Prompt API removed, 72 checks all labelled `RULES ONLY`, a cloud offer on every one, 0 external requests; plus 5 offline checks | |
 | A hung Prompt API does not freeze the app | [`on-device-timeout.test.ts`](src/core/__tests__/on-device-timeout.test.ts): `availability()` that never settles gives `no-response` after `ON_DEVICE_AVAILABILITY_TIMEOUT_MS` (5 s), later checks answer at once, and a check completes with a `RULES ONLY` verdict and a cloud offer | Covered by unit tests and a manual headless-Chrome check; no evidence file |
 | The badge says what really answered | `mapInferenceSource(response.inferenceSource)`; test "a PREFER_IN_CLOUD fallback to the device is reported as on-device" in [`consent.test.ts`](src/core/__tests__/consent.test.ts) | Live cloud path not exercised |
@@ -117,7 +122,7 @@ Each row links to the test or evidence file. The "not covered" column is part of
 | The family note leaves the message out unless you opt in, and never includes image bytes | [`ui-copy.test.ts`](src/core/__tests__/ui-copy.test.ts) | |
 | A screenshot nobody could read is never shown as "Looks safe" | [`image.test.ts`](src/core/__tests__/image.test.ts) | |
 | Remote Config cannot switch consent off | Only two keys are read; the threshold is clamped to 0.5-0.99 and unknown prompt versions are ignored. Tests in [`routing.test.ts`](src/core/__tests__/routing.test.ts) | |
-| Nothing is stored or logged | No storage except the counter number and theme in `localStorage` ([`counter.ts`](src/ui/counter.ts)); no analytics | Code review claim, not a test |
+| Nothing is stored or logged | No storage except the counter number, the theme and the wait setting in `localStorage` ([`counter.ts`](src/ui/counter.ts), [`wait-setting.ts`](src/ui/wait-setting.ts)); no analytics | Code review claim, not a test |
 
 The consented cloud path itself (a real Gemini call through App Check) has **not** been run: no Firebase project was configured and the consent button was never clicked in any benchmark (`cloud_consent_ever_clicked: false` in the live evidence).
 
@@ -166,6 +171,7 @@ ScamShield uses whatever on-device model Chrome's Prompt API (`LanguageModel`) p
 1. Use a recent **desktop** Chrome. In `chrome://flags`, enable *Prompt API for Gemini Nano* (and its multimodal-input variant for screenshots) and *Enables optimization guide on device*. Restart Chrome and look at `chrome://on-device-internals`.
 2. Open ScamShield. If the card says the model needs a one-time download, click **Download and turn on private checking** and keep the page open. On the test machine the model file was about 2.3 GiB; use Wi-Fi and expect minutes.
 3. If the card says "did not respond" or "not available", the rules-only mode is in use. That is the designed fallback, not a crash.
+4. On a slower machine, if checks often end with "The check on this device took too long", open **Settings** in the same card and choose a longer wait (30 or 60 seconds).
 
 What was actually tested: one Linux desktop with Chrome 158.0.8127.36, launched with the flags in [`bench/live/run_live.py`](bench/live/run_live.py), including `OptimizationGuideOnDeviceModel:BypassPerfRequirement`, which skips Chrome's own hardware check. Other operating systems, other Chrome versions, and machines without that bypass were **not tested**; Chrome may report the model unavailable on low-RAM or no-GPU machines. With the built-in AI flags switched off, Chrome 158 was seen to leave `availability()` unanswered; the app now gives up after 5 seconds and falls back to the rules. Which exact model Chrome ships behind the Prompt API was not independently verified in this repo. Screenshot reading on the device was not benchmarked.
 
@@ -194,7 +200,7 @@ The codebases are separate repositories with no shared source files.
 - A configured build fetches Remote Config and may contact reCAPTCHA for App Check on page load (no message content). That traffic was not measured; all network evidence is from an unconfigured build.
 - Network evidence covers page-level requests only, not Chrome's own background traffic.
 - Screenshot input was not benchmarked.
-- The on-device generation call has no timeout: in the offline benchmark one check waited 183 s before falling back to the rules.
+- In the offline benchmark one check waited 183 s for the on-device model before falling back to the rules. A generation timeout (default 15 s, adjustable 10-60 s in the settings, clamped to 5-120 s) was added afterwards; the live benchmark has not been re-run with it, and a timed-out answer is ignored, not cancelled. On a slower machine than ours, 15 s may cut off checks that would have finished; the setting is there for that.
 - The benchmark uses fictional brand names, so the rules' recognition of real organisation names (a detector list in `rules.ts`) is not measured by it.
 - English only. No user testing has been done and no usage data exists.
 

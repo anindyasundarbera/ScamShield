@@ -35,7 +35,7 @@ Firebase AI Logic's hybrid inference is the verdict engine, not an add-on. All o
 - **The consented second opinion uses `InferenceMode.PREFER_IN_CLOUD`** with a Gemini model (`gemini-3.5-flash-lite` default). It can only be built with a consent token minted by the user's click and bound to that check, and only when App Check is configured. If the network call fails, the SDK can still answer on the device.
 - **`response.inferenceSource`** decides the badge, so the label reflects what actually ran.
 - **App Check** (reCAPTCHA Enterprise; debug token only on localhost) is initialised before `getAI`. **Remote Config** tunes the confidence threshold (clamped to 0.5-0.99) and prompt version, and cannot switch consent off.
-- `LanguageModel.availability()` is bounded by a 5-second timeout, because with Chrome's built-in AI flags off it can stay unanswered forever; the app then falls back to the rules and says so.
+- `LanguageModel.availability()` is bounded by a 5-second timeout, because with Chrome's built-in AI flags off it can stay unanswered forever, and each on-device verdict by a wait the user can set (default 15 seconds, choices 10/15/30/60 s; in our live run the slowest check took 11.1 s and the median 4.1 s). After 6 seconds the app calmly says it is still checking; in both timeout cases it falls back to the rules and says so.
 
 Around that: TypeScript and Vite, no UI framework, Vitest unit tests for the routing, merge and consent rules, and a Python + Playwright runner that drives the real production build in real Chrome and records every page request with the Chrome DevTools Protocol.
 

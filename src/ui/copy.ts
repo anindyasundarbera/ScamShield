@@ -22,6 +22,9 @@ export const SOURCE_BADGE: Record<VerdictSource, { label: string; detail: string
   "rules-only": { label: "RULES ONLY", detail: "Checked with simple built-in rules. No AI read this message." },
 };
 
+/** Shown, politely, when a check has had no verdict for STILL_CHECKING_AFTER_MS. Not an error. */
+export const STILL_CHECKING = "Still checking on this device… This can take a little longer the first time.";
+
 /** Shown while the first availability check runs (it can take up to the Prompt API timeout). */
 export const DEVICE_STATUS_CHECKING = "Checking whether private AI checking is available in this browser…";
 
@@ -37,6 +40,7 @@ export const WHY_OFFER: Record<CloudOfferReason, string> = {
   "low-confidence": "The on-device check was not very sure.",
   "on-device-unavailable": "On-device AI is not available in this browser, so only simple built-in rules were used.",
   "on-device-error": "The on-device check hit a problem, so only simple built-in rules were used.",
+  "on-device-timeout": "The check on this device took too long, so only simple built-in rules were used. You can let it wait longer in the settings under \"Private checking on this device\".",
 };
 
 /** Words, not percentages: a number like "73%" reads as more precise than a model can honestly be. */

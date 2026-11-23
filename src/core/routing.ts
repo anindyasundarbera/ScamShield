@@ -99,9 +99,11 @@ export function mergeVerdicts(rules: Verdict, model: Verdict): Verdict {
 export type LocalOutcome =
   | { status: "ok"; verdict: Verdict }
   | { status: "unavailable"; detail: string }
-  | { status: "error"; detail: string };
+  | { status: "error"; detail: string }
+  /** The on-device model did not answer within the user's wait setting. */
+  | { status: "timeout"; detail: string };
 
-export type CloudOfferReason = "low-confidence" | "on-device-unavailable" | "on-device-error";
+export type CloudOfferReason = "low-confidence" | "on-device-unavailable" | "on-device-error" | "on-device-timeout";
 
 export type LocalPlan =
   | { action: "final"; source: VerdictSource; verdict: Verdict }
@@ -121,7 +123,7 @@ export function planAfterLocal(args: { rules: RuleResult; local: LocalOutcome; c
     action: "offer-cloud",
     source: "rules-only",
     verdict: { verdict: rules.verdict, confidence: rules.confidence, reasons: rules.reasons, tags: rules.tags },
-    reason: local.status === "unavailable" ? "on-device-unavailable" : "on-device-error",
+    reason: local.status === "unavailable" ? "on-device-unavailable" : local.status === "timeout" ? "on-device-timeout" : "on-device-error",
     detail: local.detail,
   };
 }

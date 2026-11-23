@@ -97,37 +97,60 @@ describe("Prompt API availability timeout", () => {
 
 describe("on-device generation timeout", () => {
   /** Model stand-in: availability says ready, generateContent does whatever `gen` does. */
-  function readyWith(gen: () => Promise<unknown>) {
+  function readyWith(gen: () => Promise<unknown>, getWaitMs?: () => number) {
     g.LanguageModel = { availability: vi.fn(async () => "available") };
     const model = { generateContent: vi.fn(gen) } as unknown as GenerativeModel;
-    return makeLocalRunner({} as FirebaseHandle, () => model);
+    return makeLocalRunner({} as FirebaseHandle, () => model, getWaitMs);
   }
   const answer = (json: object) => async () => ({ response: { text: () => JSON.stringify(json) } });
+  const never = () => new Promise(() => {});
 
-  it("is a bounded number of seconds, well above the slowest measured check (11.1 s)", () => {
-    expect(ON_DEVICE_GENERATION_TIMEOUT_MS).toBeGreaterThanOrEqual(15_000);
-    expect(ON_DEVICE_GENERATION_TIMEOUT_MS).toBeLessThanOrEqual(60_000);
+  /** Advances fake time and reports whether `p` has settled, without awaiting it forever. */
+  async function settledAfter(p: Promise<unknown>, ms: number): Promise<boolean> {
+    let done = false;
+    void p.then(() => (done = true), () => (done = true));
+    await vi.advanceTimersByTimeAsync(ms);
+    return done;
+  }
+
+  it("defaults to 15 s, comfortably above the slowest measured check (11.1 s)", () => {
+    expect(ON_DEVICE_GENERATION_TIMEOUT_MS).toBe(15_000);
   });
 
-  it("a generation that never answers becomes an error after the timeout, not before", async () => {
-    const runLocal = readyWith(() => new Promise(() => {}));
-    let settled: unknown;
-    const out = runLocal("hello", cfg).then((r) => (settled = r));
-    await vi.advanceTimersByTimeAsync(ON_DEVICE_GENERATION_TIMEOUT_MS - 1);
-    expect(settled).toBeUndefined();
-    await vi.advanceTimersByTimeAsync(1);
-    await out;
-    expect(settled).toEqual({ status: "error", detail: "On-device AI took too long to answer." });
+  it("with no setting, a model that never answers times out at 15 s, not before", async () => {
+    const out = readyWith(never)("hello", cfg);
+    expect(await settledAfter(out, 14_999)).toBe(false);
+    expect(await settledAfter(out, 1)).toBe(true);
+    await expect(out).resolves.toEqual({ status: "timeout", detail: "No answer from the check on this device within 15 seconds." });
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it("a check with a hung model still completes with a RULES ONLY verdict and only an offer of the cloud", async () => {
-    const runLocal = readyWith(() => new Promise(() => {}));
+  it("uses the user's wait setting", async () => {
+    const out = readyWith(never, () => 60_000)("hello", cfg);
+    expect(await settledAfter(out, 59_999)).toBe(false);
+    expect(await settledAfter(out, 1)).toBe(true);
+    await expect(out).resolves.toMatchObject({ status: "timeout", detail: expect.stringContaining("60 seconds") });
+  });
+
+  it("clamps a bad setting so the timeout can never be switched off or made absurdly long", async () => {
+    const tooShort = readyWith(never, () => 0)("hello", cfg);
+    expect(await settledAfter(tooShort, 4_999)).toBe(false);
+    expect(await settledAfter(tooShort, 1)).toBe(true); // clamped up to 5 s
+    const tooLong = readyWith(never, () => 10_000_000)("hello", cfg);
+    expect(await settledAfter(tooLong, 119_999)).toBe(false);
+    expect(await settledAfter(tooLong, 1)).toBe(true); // clamped down to 120 s
+    const garbage = readyWith(never, () => Number.NaN)("hello", cfg);
+    expect(await settledAfter(garbage, 15_000)).toBe(true); // ignored: default 15 s
+  });
+
+  it("on timeout a check still completes with a RULES ONLY verdict and only an offer of the cloud", async () => {
+    const runLocal = readyWith(never);
     const phaseP = checkLocally("URGENT: pay the overdue fee now with a gift card or your account is closed", { runLocal }, cfg);
     await vi.advanceTimersByTimeAsync(ON_DEVICE_GENERATION_TIMEOUT_MS);
     const { plan } = await phaseP;
-    expect(plan).toMatchObject({ action: "offer-cloud", source: "rules-only", reason: "on-device-error" });
+    expect(plan).toMatchObject({ action: "offer-cloud", source: "rules-only", reason: "on-device-timeout" });
     expect(plan.verdict.verdict).not.toBe("looks-safe");
+    expect(WHY_OFFER["on-device-timeout"]).toMatch(/took too long/);
   });
 
   it("a normal answer is used as before and leaves no timer behind", async () => {

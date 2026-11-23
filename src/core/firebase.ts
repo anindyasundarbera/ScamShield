@@ -21,6 +21,7 @@ import {
 import { RED_FLAG_TAGS, type ImageInput, type RoutingConfig, type VerdictSource } from "./types.ts";
 import { DEFAULT_ROUTING_CONFIG, REMOTE_CONFIG_KEYS, assertCloudAllowed, parseModelVerdict, sanitizeRoutingConfig, type CloudConsent, type LocalOutcome } from "./routing.ts";
 import { systemPromptFor } from "./prompts.ts";
+import { ON_DEVICE_GENERATION_TIMEOUT_MS, clampWaitMs } from "./wait.ts";
 import type { CloudResult } from "./pipeline.ts";
 
 export const SCAMSHIELD_SDK = "firebase@13.4.0 (firebase/ai hybrid inference)";
@@ -38,11 +39,12 @@ export type OnDeviceAvailability = "ready" | "needs-download" | "downloading" | 
 export const ON_DEVICE_AVAILABILITY_TIMEOUT_MS = 5_000;
 
 /**
- * Upper bound for one on-device verdict. The live benchmark's slowest check was 11.1 s (first call, including session
- * creation), but one offline check once hung for 183 s. After this the check falls back to the rules-only result.
- * The SDK's on-device path takes no AbortSignal, so a late answer is ignored rather than cancelled.
+ * Upper bound for one on-device verdict: default ON_DEVICE_GENERATION_TIMEOUT_MS (15 s, reasoning in wait.ts), changeable
+ * by the user within 5-120 s. One offline benchmark check once hung for 183 s before this existed. After the wait the
+ * check falls back to the rules-only result. The SDK's on-device path takes no AbortSignal, so a late answer is
+ * ignored rather than cancelled.
  */
-export const ON_DEVICE_GENERATION_TIMEOUT_MS = 30_000;
+export { ON_DEVICE_GENERATION_TIMEOUT_MS } from "./wait.ts";
 
 export interface FirebaseHandle {
   /** false when no VITE_FIREBASE_* config was supplied: on-device + rules still work, cloud is disabled. */
@@ -241,7 +243,12 @@ export function mapInferenceSource(s: InferenceSource | undefined): Exclude<Verd
   return s === InferenceSource.ON_DEVICE ? "on-device" : "cloud";
 }
 
-export function makeLocalRunner(h: FirebaseHandle, getModel: () => GenerativeModel | null) {
+/** `getWaitMs` returns the user's wait setting; it is clamped again here so no value can disable the timeout. */
+export function makeLocalRunner(
+  h: FirebaseHandle,
+  getModel: () => GenerativeModel | null,
+  getWaitMs: () => number = () => ON_DEVICE_GENERATION_TIMEOUT_MS,
+) {
   return async (text: string, config: RoutingConfig, image?: ImageInput): Promise<LocalOutcome> => {
     const availability = await detectOnDevice(!!image);
     if (availability !== "ready") {
@@ -255,11 +262,12 @@ export function makeLocalRunner(h: FirebaseHandle, getModel: () => GenerativeMod
     }
     // The shared (text-only) model is reused for text; screenshots need a model created with image input.
     const model = image ? createLocalModel(h, config, true) : (getModel() ?? createLocalModel(h, config));
+    const waitMs = clampWaitMs(getWaitMs());
     const res = await withTimeout(
       model.generateContent(buildContent(text, image) as Parameters<GenerativeModel["generateContent"]>[0]),
-      ON_DEVICE_GENERATION_TIMEOUT_MS,
+      waitMs,
     );
-    if (res === TIMED_OUT) return { status: "error", detail: "On-device AI took too long to answer." };
+    if (res === TIMED_OUT) return { status: "timeout", detail: `No answer from the check on this device within ${Math.round(waitMs / 1000)} seconds.` };
     const verdict = parseModelVerdict(res.response.text());
     return verdict ? { status: "ok", verdict } : { status: "error", detail: "On-device model returned an unusable answer." };
   };

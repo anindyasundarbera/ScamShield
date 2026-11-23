@@ -12,12 +12,14 @@ import {
   type OnDeviceAvailability,
 } from "./core/firebase.ts";
 import { SAMPLES } from "./core/samples.ts";
+import { WAIT_CHOICES_MS, withProgressNotice } from "./core/wait.ts";
 import type { ImageInput, RoutingConfig, Verdict, VerdictLabel, VerdictSource } from "./core/types.ts";
 import type { GenerativeModel } from "firebase/ai";
 import {
   DEVICE_STATUS,
   DEVICE_STATUS_CHECKING,
   NOT_SENT,
+  STILL_CHECKING,
   SOURCE_BADGE,
   VERDICT_HEADLINE,
   VERDICT_SUBLINE,
@@ -29,6 +31,7 @@ import {
 } from "./ui/copy.ts";
 import { incrementCount, readCount, safeLocalStorage } from "./ui/counter.ts";
 import { readImageInput } from "./ui/image.ts";
+import { readWaitMs, saveWaitMs, waitLabel } from "./ui/wait-setting.ts";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const msg = $<HTMLTextAreaElement>("msg");
@@ -41,6 +44,7 @@ let config: RoutingConfig = { ...DEFAULT_ROUTING_CONFIG };
 let deviceModel: GenerativeModel | null = null;
 let image: ImageInput | null = null;
 let checkSeq = 0;
+let waitMs = readWaitMs(store);
 
 interface Current {
   id: string;
@@ -286,7 +290,7 @@ function updateCloudButtons() {
 
 function showOffer(reason: CloudOfferReason, detail?: string) {
   $("offer").hidden = false;
-  $("offer-why").textContent = WHY_OFFER[reason] + (detail && reason === "on-device-error" ? ` (${detail})` : "");
+  $("offer-why").textContent = WHY_OFFER[reason] + (detail && (reason === "on-device-error" || reason === "on-device-timeout") ? ` (${detail})` : "");
   $("offer-note").textContent = isCloudReady(firebase) ? "" : "Note: the cloud check is not set up in this copy, so it cannot be used here.";
 }
 
@@ -374,7 +378,10 @@ async function runCheck() {
   const id = `check-${++checkSeq}`;
   const img = image;
   try {
-    const phase = await checkLocally(text, { runLocal: makeLocalRunner(firebase, () => deviceModel) }, config, img ?? undefined);
+    const phase = await withProgressNotice(
+      checkLocally(text, { runLocal: makeLocalRunner(firebase, () => deviceModel, () => waitMs) }, config, img ?? undefined),
+      () => { $("still-checking").textContent = STILL_CHECKING; },
+    );
     const p = phase.plan;
     current = { id, text, image: img, phase, shown: { verdict: p.verdict, source: p.source }, settled: false };
     $<HTMLInputElement>("share-msg").checked = false;
@@ -386,10 +393,26 @@ async function runCheck() {
     }
     $("result").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   } finally {
+    $("still-checking").textContent = "";
     checkBtn.disabled = false;
   }
 }
 checkBtn.addEventListener("click", () => void runCheck());
+
+// ---------- Settings: how long to wait for the on-device check ----------
+
+const waitSelect = $<HTMLSelectElement>("wait-select");
+function showWait() {
+  // A stored value that is valid but not one of the usual choices (e.g. 20 s) is listed too, not silently replaced.
+  const values = [...new Set([...WAIT_CHOICES_MS, waitMs])].sort((a, b) => a - b);
+  waitSelect.replaceChildren(...values.map((v) => new Option(waitLabel(v), String(v))));
+  waitSelect.value = String(waitMs);
+}
+waitSelect.addEventListener("change", () => {
+  waitMs = saveWaitMs(store, waitSelect.value);
+  showWait();
+});
+showWait();
 
 // ---------- Start ----------
 
