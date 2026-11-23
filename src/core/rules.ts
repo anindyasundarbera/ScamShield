@@ -55,13 +55,17 @@ const OTP_REQUEST =
   /\b(?:share|send|read|tell|give|forward|provide|text|reply with|confirm|enter)\b[^.!?\n]{0,40}\b(?:otp|one[- ]time (?:code|password|passcode)|verification code|security code|6[- ]digit code|passcode|pin)\b/i;
 const OTP_WARNING = /\b(?:do not|don'?t|never) (?:share|give|tell|read)\b/i;
 
-const SHORTENERS = new Set([
+/**
+ * Detector lists. These name real organisations and services on purpose: real scam messages impersonate them, so the
+ * rules must recognise them in a user's message. They are never shown unless the message itself names them.
+ */
+export const SHORTENERS: ReadonlySet<string> = new Set([
   "bit.ly", "tinyurl.com", "t.co", "goo.gl", "ow.ly", "is.gd", "buff.ly", "cutt.ly", "rebrand.ly", "shorturl.at", "tiny.cc", "rb.gy",
 ]);
 const RISKY_TLDS = new Set([
   "top", "xyz", "click", "icu", "cfd", "sbs", "rest", "zip", "mov", "monster", "gq", "tk", "ml", "cf", "ga", "support", "help",
 ]);
-const BRANDS = ["paypal", "amazon", "apple", "microsoft", "netflix", "usps", "fedex", "irs", "chase", "wellsfargo", "bankofamerica", "medicare", "ssa"];
+export const BRANDS: readonly string[] = ["paypal", "amazon", "apple", "microsoft", "netflix", "usps", "fedex", "irs", "chase", "wellsfargo", "bankofamerica", "medicare", "ssa"];
 
 const SHORTENER_ALT = [...SHORTENERS].map((h) => h.replace(/\./g, "\\.")).join("|");
 const URL_RE = new RegExp(

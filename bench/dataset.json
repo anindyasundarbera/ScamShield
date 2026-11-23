@@ -1,6 +1,6 @@
 {
-  "name": "scamshield-synthetic-bench-v1",
-  "note": "Synthetic, author-labelled. No real personal data, real phone numbers or live brand URLs. Brand names appear only as impersonation targets.",
+  "name": "scamshield-synthetic-bench-v2",
+  "note": "Synthetic, author-labelled. No real personal data, real phone numbers or live brand URLs. All company, bank, agency and app names are fictional (v2 replaced the real brand names used in v1).",
   "labels": [
     "scam",
     "suspicious",
@@ -75,7 +75,7 @@
       "category": "bank",
       "label": "scam",
       "difficulty": "clear",
-      "text": "Bank of America: unusual sign-in blocked. Your account will be suspended within 24 hours. Send us the one-time code you just received to restore access."
+      "text": "Riverstone Bank: unusual sign-in blocked. Your account will be suspended within 24 hours. Send us the one-time code you just received to restore access."
     },
     {
       "id": "bank-03",
@@ -166,7 +166,7 @@
       "category": "job",
       "label": "looks-safe",
       "difficulty": "tricky-legit",
-      "text": "Hi Priya, thanks for interviewing with Northwind Logistics. We would like to offer you the analyst role. Your offer letter is attached; no payment or personal documents are needed until you accept."
+      "text": "Hi Priya, thanks for interviewing with Fernhill Logistics. We would like to offer you the analyst role. Your offer letter is attached; no payment or personal documents are needed until you accept."
     },
     {
       "id": "job-07",
@@ -236,7 +236,7 @@
       "category": "tech-support",
       "label": "scam",
       "difficulty": "clear",
-      "text": "Your Windows license has expired. Your computer is locked. Within 24 hours you must pay $149 or lose all files. Call support immediately."
+      "text": "Your Lumen OS license has expired. Your computer is locked. Within 24 hours you must pay $149 or lose all files. Call support immediately."
     },
     {
       "id": "tech-04",

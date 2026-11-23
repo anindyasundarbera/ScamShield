@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { GenerativeModel } from "firebase/ai";
 import {
   ON_DEVICE_AVAILABILITY_TIMEOUT_MS,
+  ON_DEVICE_GENERATION_TIMEOUT_MS,
   detectOnDevice,
   makeLocalRunner,
   resetOnDeviceProbe,
@@ -89,6 +91,54 @@ describe("Prompt API availability timeout", () => {
   it("withTimeout passes values and rejections through and clears its timer", async () => {
     await expect(withTimeout(Promise.resolve(7), 1_000)).resolves.toBe(7);
     await expect(withTimeout(Promise.reject(new Error("x")), 1_000)).rejects.toThrow("x");
+    expect(vi.getTimerCount()).toBe(0);
+  });
+});
+
+describe("on-device generation timeout", () => {
+  /** Model stand-in: availability says ready, generateContent does whatever `gen` does. */
+  function readyWith(gen: () => Promise<unknown>) {
+    g.LanguageModel = { availability: vi.fn(async () => "available") };
+    const model = { generateContent: vi.fn(gen) } as unknown as GenerativeModel;
+    return makeLocalRunner({} as FirebaseHandle, () => model);
+  }
+  const answer = (json: object) => async () => ({ response: { text: () => JSON.stringify(json) } });
+
+  it("is a bounded number of seconds, well above the slowest measured check (11.1 s)", () => {
+    expect(ON_DEVICE_GENERATION_TIMEOUT_MS).toBeGreaterThanOrEqual(15_000);
+    expect(ON_DEVICE_GENERATION_TIMEOUT_MS).toBeLessThanOrEqual(60_000);
+  });
+
+  it("a generation that never answers becomes an error after the timeout, not before", async () => {
+    const runLocal = readyWith(() => new Promise(() => {}));
+    let settled: unknown;
+    const out = runLocal("hello", cfg).then((r) => (settled = r));
+    await vi.advanceTimersByTimeAsync(ON_DEVICE_GENERATION_TIMEOUT_MS - 1);
+    expect(settled).toBeUndefined();
+    await vi.advanceTimersByTimeAsync(1);
+    await out;
+    expect(settled).toEqual({ status: "error", detail: "On-device AI took too long to answer." });
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("a check with a hung model still completes with a RULES ONLY verdict and only an offer of the cloud", async () => {
+    const runLocal = readyWith(() => new Promise(() => {}));
+    const phaseP = checkLocally("URGENT: pay the overdue fee now with a gift card or your account is closed", { runLocal }, cfg);
+    await vi.advanceTimersByTimeAsync(ON_DEVICE_GENERATION_TIMEOUT_MS);
+    const { plan } = await phaseP;
+    expect(plan).toMatchObject({ action: "offer-cloud", source: "rules-only", reason: "on-device-error" });
+    expect(plan.verdict.verdict).not.toBe("looks-safe");
+  });
+
+  it("a normal answer is used as before and leaves no timer behind", async () => {
+    const runLocal = readyWith(answer({ verdict: "scam", confidence: 0.9, reasons: ["asks for gift cards"], tags: ["gift-card"] }));
+    await expect(runLocal("hello", cfg)).resolves.toMatchObject({ status: "ok", verdict: { verdict: "scam", confidence: 0.9 } });
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("a model error is still reported as an error, not swallowed by the timeout", async () => {
+    const runLocal = readyWith(async () => { throw new Error("session crashed"); });
+    await expect(runLocal("hello", cfg)).rejects.toThrow("session crashed"); // checkLocally turns this into an error outcome
     expect(vi.getTimerCount()).toBe(0);
   });
 });

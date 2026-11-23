@@ -51,17 +51,17 @@ Around that: TypeScript and Vite, no UI framework, Vitest unit tests for the rou
 
 All from `evidence/wo062-live-on-device.json` and `evidence/wo062-benchmark.json` (details in `docs/benchmark.md`):
 
-- Live on-device run in Chrome 158 through the real UI on our 72-message synthetic test set: 67/72 matched our labels (3-class accuracy 0.931), flagged precision and recall both 0.976, 1 of 30 legitimate messages flagged. Median 3.06 s from click to verdict.
-- 53 of 72 checks (73.6%) were answered fully on the device; the other 19 got a cloud *offer*, never an automatic cloud call.
-- 0 external page requests during the on-device run; 12 checks with the browser offline still returned on-device verdicts with 0 new requests.
+- Live on-device run in Chrome 158 through the real UI on our 72-message synthetic test set: 64/72 matched our labels (3-class accuracy 0.889), flagged precision 0.953 and recall 0.976, 2 of 30 legitimate messages flagged, and no scam called "looks safe". Median 4.06 s from click to verdict.
+- 50 of 72 checks (69.4%) were answered fully on the device; the other 22 got a cloud *offer*, never an automatic cloud call.
+- 0 external page requests during the on-device run; with the browser offline, 11 of 12 checks returned on-device verdicts and the 12th fell back to the rules, with 0 new requests.
 - With the Prompt API removed, all 72 checks still got a rules-only verdict, labelled as such, with 0 external requests.
 - Consent gate: 0 cloud calls out of 144 attempts per scenario made without consent or with consent for a different check.
 
-Read with care: synthetic data, one labeller, one machine, one run per message. The rules alone reach 0.597 accuracy and miss about 40% of messages that should warn, which is why the on-device model is the verdict engine.
+Read with care: synthetic data, one labeller, one machine, one run per message. Every company and agency in the test set is fictional. The rules alone reach 0.542 accuracy and miss about 45% of messages that should warn, which is why the on-device model is the verdict engine.
 
 ## What we learned
 
-- Hybrid inference is most useful when the default is local and the cloud is the exception the user can see. On our test set the device model alone was confident enough for about three in four messages.
+- Hybrid inference is most useful when the default is local and the cloud is the exception the user can see. On our test set the device model alone was confident enough for about seven in ten messages.
 - `ONLY_ON_DEVICE` for the first pass plus a consent-gated `PREFER_IN_CLOUD` second opinion is a simple pattern that is easy to test.
 - `inferenceSource` makes "where did this answer come from" a fact the UI can show rather than a guess.
 - Browser AI availability needs defensive code: timeouts, honest status text, and a fallback that still helps.
@@ -85,7 +85,7 @@ TypeScript, Vite, Vitest, Firebase AI Logic (`firebase/ai`), Firebase App Check 
 - **Pre-existing code:** TODO owner to confirm. The repository history starts on 2026-11-21, inside the Nov 11 - Nov 30 period. If any part was adapted from earlier work (for example patterns from ClauseGuard or an earlier prototype), say so plainly here and summarise what was built during the period.
 - **AI coding assistants** (Claude Code) were used to write and test parts of the code and docs. Open-source libraries are used under their own licences.
 - **No secrets or personal data in the repo:** only `.env.example` with empty values; `.env*` files are git-ignored. All example and benchmark messages, names, phone numbers (555-01xx) and links are made up. TODO owner: run a secret scan before making the repo public.
-- **Third-party names:** TODO owner decision. Some made-up scam examples name real companies as the impersonated sender (for example a bank, a parcel carrier and a software company in `src/core/samples.ts` and `bench/dataset.json`), because that is what real scams do. No logos are used and no endorsement is implied. Decide whether to keep them or swap in fictional names before submitting, given the rule on third-party trademarks.
+- **Third-party names:** none in the examples. Every company, bank, agency and app named in the built-in examples, the screenshots and the 72-message benchmark is fictional (for example Northbank, Parcelfast, Lumen Soft). The offline rules in `src/core/rules.ts` contain a detector list of real organisation names, because real scam messages impersonate them; those names are only shown if a user's own message contains them. No logos are used and no endorsement is implied.
 - **App Check:** TODO owner. The rules require App Check. The code initialises it when a Firebase config and a reCAPTCHA Enterprise site key (or a localhost debug token) are provided; a build without them runs on-device and rules only, and disables the cloud button. The hosted build should be configured.
 - **Free for judges:** TODO confirm the hosted URL needs no login and no payment. On-device checks need no account. If judges' Chrome does not have the on-device model, the app still runs in labelled rules-only mode; README section 8 explains the Chrome setup.
 - **Not professional advice.** ScamShield gives guidance, not a guarantee, and says so on every result.

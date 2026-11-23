@@ -37,6 +37,13 @@ export type OnDeviceAvailability = "ready" | "needs-download" | "downloading" | 
 /** The one place the Prompt API availability timeout is set. */
 export const ON_DEVICE_AVAILABILITY_TIMEOUT_MS = 5_000;
 
+/**
+ * Upper bound for one on-device verdict. The live benchmark's slowest check was 11.1 s (first call, including session
+ * creation), but one offline check once hung for 183 s. After this the check falls back to the rules-only result.
+ * The SDK's on-device path takes no AbortSignal, so a late answer is ignored rather than cancelled.
+ */
+export const ON_DEVICE_GENERATION_TIMEOUT_MS = 30_000;
+
 export interface FirebaseHandle {
   /** false when no VITE_FIREBASE_* config was supplied: on-device + rules still work, cloud is disabled. */
   configured: boolean;
@@ -248,7 +255,11 @@ export function makeLocalRunner(h: FirebaseHandle, getModel: () => GenerativeMod
     }
     // The shared (text-only) model is reused for text; screenshots need a model created with image input.
     const model = image ? createLocalModel(h, config, true) : (getModel() ?? createLocalModel(h, config));
-    const res = await model.generateContent(buildContent(text, image) as Parameters<GenerativeModel["generateContent"]>[0]);
+    const res = await withTimeout(
+      model.generateContent(buildContent(text, image) as Parameters<GenerativeModel["generateContent"]>[0]),
+      ON_DEVICE_GENERATION_TIMEOUT_MS,
+    );
+    if (res === TIMED_OUT) return { status: "error", detail: "On-device AI took too long to answer." };
     const verdict = parseModelVerdict(res.response.text());
     return verdict ? { status: "ok", verdict } : { status: "error", detail: "On-device model returned an unusable answer." };
   };

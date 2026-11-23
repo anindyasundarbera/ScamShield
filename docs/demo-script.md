@@ -22,7 +22,7 @@ Only the first 3 minutes are judged. The video must be public on YouTube, in Eng
 | **1:20-1:55** Unsure → only an offer, with consent | Click **Start over**. Paste the message you picked in the dry run (for example *"Your package needs a signature. Reply YES to receive the tracking link."*) and click **Check this message**. Show the verdict and the box **"Want a second opinion?"** with *"The on-device check was not very sure."* Click **See what would be sent**. In the dialog show "Exactly what will be sent" and the "Not sent" list. Click **No, do not send**, then **No thanks, keep it on my device**. Network list still empty. | "When the device model is not sure, you still get its answer, and ScamShield only offers a cloud check. Before anything leaves, it shows exactly what would be sent and what wouldn't. Consent is for this one message only. I say no, and nothing is sent." |
 | **1:55-2:25** Offline | In DevTools Network, set the throttling dropdown to **Offline** (or turn Wi-Fi off; the page must already be loaded). Show the top pill change to *"Offline. Checks still work on this device."* Click **Start over**, open the examples, click **Package delivery problem**. Show the verdict and **ON YOUR DEVICE** badge. | "Now I go offline. Same check, same model, no connection. The answer still arrives, because it never needed the internet in the first place." |
 | **2:25-2:40** A real message that's fine | Still offline, click **Start over**, then the example **Pharmacy refill reminder**. Show the result and the line "That is not a guarantee, so stay careful." (If your dry run gave a different result, show it as it is and skip the line about it being safe.) | "It doesn't cry wolf on every message. And it never promises: it's guidance, not a guarantee." |
-| **2:40-3:00** Close | Set throttling back to **No throttling**. Show the README or a title card with the repo URL. | "On our 72-message test set, the on-device model matched our labels on 67, and about three in four checks finished without even offering the cloud. ScamShield: the answer first, on your device. Open source under Apache-2.0." |
+| **2:40-3:00** Close | Set throttling back to **No throttling**. Show the README or a title card with the repo URL. | "On our 72-message test set, the on-device model matched our labels on 64, and about seven in ten checks finished without even offering the cloud. ScamShield: the answer first, on your device. Open source under Apache-2.0." |
 
 If time runs over, cut the 2:25-2:40 beat first, then shorten the family-note beat.
 
@@ -34,7 +34,7 @@ If time runs over, cut the 2:25-2:40 beat first, then shorten the family-note be
 
 ## Rules for what you say on camera
 
-- Only numbers from `evidence/`: 67 of 72 (accuracy 0.931), 73.6% answered fully on device, median about 3 seconds per check, 0 external requests in the on-device runs. Say "on our 72-message test set", not "93% of scams".
+- Only numbers from `evidence/`: 64 of 72 (accuracy 0.889), 69.4% answered fully on device, median about 4 seconds per check, 0 external requests in the on-device runs. Say "on our 72-message test set", not "93% of scams".
 - Do not claim the cloud check works unless you showed it working.
 - No usage numbers or user counts. There are none.
 - Do not show the Firebase console, `.env.local`, API keys or tokens.

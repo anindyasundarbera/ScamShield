@@ -11,7 +11,7 @@ Built for **#BuildHybridAI 2026** (Web / Chrome track) with **Firebase AI Logic 
 
 | Home | Verdict | Consent before any cloud call | Phone, offline |
 |---|---|---|---|
-| ![Home screen](demo/01-desktop-home.png) | ![Likely a scam verdict with ON YOUR DEVICE badge](demo/02-desktop-verdict-scam.png) | ![Consent dialog showing the exact text that would be sent](demo/03-desktop-consent-modal.png) | ![375px phone layout, offline, Looks safe verdict](demo/06-mobile-375-offline-looks-safe.png) |
+| ![Home screen](demo/01-desktop-home.png) | ![Likely a scam verdict for the made-up bank example, RULES ONLY badge (captured without the on-device model)](demo/02-desktop-verdict-scam.png) | ![Consent dialog showing the exact text that would be sent](demo/03-desktop-consent-modal.png) | ![375px phone layout, offline, Looks safe verdict](demo/06-mobile-375-offline-looks-safe.png) |
 
 ---
 
@@ -109,7 +109,7 @@ Each row links to the test or evidence file. The "not covered" column is part of
 | The local phase cannot reach the cloud | Structural: `checkLocally` is given only a `runLocal` function; no cloud function exists in its scope. Test: [`consent.test.ts`](src/core/__tests__/consent.test.ts) "local phase never receives or calls a cloud function" | |
 | No cloud call without consent for **this** message | `escalateToCloud` and `createConsentedModel` call `assertCloudAllowed` before any I/O; a token for another check is rejected. Tests: [`consent.test.ts`](src/core/__tests__/consent.test.ts), [`image.test.ts`](src/core/__tests__/image.test.ts). Benchmark: 144 attempts per scenario with no or wrong consent, **0** cloud invocations ([`evidence/wo062-benchmark.json`](evidence/wo062-benchmark.json) → `pipeline_stubbed[*].consent_gate`) | Stubbed model in the benchmark scenarios |
 | Checking on the device makes **0 external requests** | Live run in Chrome 158, real UI, 72 messages: 3 page requests in total, all to `localhost`, 0 external (Playwright + CDP `Network.requestWillBeSent`). [`evidence/wo062-live-on-device.json`](evidence/wo062-live-on-device.json) → `phase_a_live_on_device.network` | Page-level traffic only, not Chrome's own browser-process traffic. Unconfigured build (no Remote Config / App Check traffic) |
-| Works with the network off | Same file, `phase_b_offline_on_device`: 12 checks with the browser offline, on-device verdicts returned, 0 new requests, 0 failed requests, UI showed "Offline. Checks still work on this device." | |
+| Works with the network off | Same file, `phase_b_offline_on_device`: 12 checks with the browser offline: 11 on-device verdicts in 3.1-3.6 s, 0 new requests, 0 failed requests, UI showed "Offline. Checks still work on this device." | One offline check took 183 s and then fell back to a `RULES ONLY` verdict; on-device generation has no timeout yet |
 | Without on-device AI, the rules still answer and the cloud is only offered | Same file, `phase_c_rules_only_in_browser`: Prompt API removed, 72 checks all labelled `RULES ONLY`, a cloud offer on every one, 0 external requests; plus 5 offline checks | |
 | A hung Prompt API does not freeze the app | [`on-device-timeout.test.ts`](src/core/__tests__/on-device-timeout.test.ts): `availability()` that never settles gives `no-response` after `ON_DEVICE_AVAILABILITY_TIMEOUT_MS` (5 s), later checks answer at once, and a check completes with a `RULES ONLY` verdict and a cloud offer | Covered by unit tests and a manual headless-Chrome check; no evidence file |
 | The badge says what really answered | `mapInferenceSource(response.inferenceSource)`; test "a PREFER_IN_CLOUD fallback to the device is reported as on-device" in [`consent.test.ts`](src/core/__tests__/consent.test.ts) | Live cloud path not exercised |
@@ -123,14 +123,15 @@ The consented cloud path itself (a real Gemini call through App Check) has **not
 
 ## 6. Results (from evidence/ only)
 
-Full method and caveats: [docs/benchmark.md](docs/benchmark.md). Dataset: 72 synthetic, hand-labelled English messages (26 scam, 16 suspicious, 30 looks-safe, including 22 deliberately tricky legitimate ones).
+Full method and caveats: [docs/benchmark.md](docs/benchmark.md). Dataset: 72 synthetic, hand-labelled English messages (26 scam, 16 suspicious, 30 looks-safe, including 22 deliberately tricky legitimate ones). Every company, bank, agency and app named in it is fictional (dataset v2; v1 used real brand names, and the v1 vs v2 comparison is in [docs/benchmark.md](docs/benchmark.md)).
 
 | Layer | 3-class accuracy | Flagged precision / recall | False-positive rate (safe flagged) | Click-to-verdict |
 |---|---|---|---|---|
-| Rules only (Node and in-browser, identical) | 0.597 | 1.00 / 0.595 | 0.0 (0/30) | ~33 ms median in browser |
-| Live on-device model, Chrome 158, real UI | 0.931 | 0.976 / 0.976 | 0.033 (1/30) | 3.06 s median, 3.53 s p90 |
+| Rules only (Node and in-browser, identical) | 0.542 (39/72) | 1.00 / 0.548 | 0.0 (0/30) | 32 ms median in browser |
+| Live on-device model, Chrome 158, real UI | 0.889 (64/72) | 0.953 / 0.976 | 0.067 (2/30) | 4.06 s median, 5.56 s p90 |
 
-- **73.6%** of live checks (53/72) were answered fully on the device; **26.4%** (19/72) were below the 0.8 threshold and got a cloud *offer*.
+- **69.4%** of live checks (50/72) were answered fully on the device; **30.6%** (22/72) were below the 0.8 threshold and got a cloud *offer*.
+- No scam in the set was called "Looks safe" by the on-device model; its 8 errors were scam/suspicious boundary cases, one "new number" message called safe, and two legitimate messages flagged as suspicious.
 - The cloud model's accuracy and latency were **not measured**.
 - One machine, one browser version, one labeller, one run per message. Treat these as a regression benchmark, not field accuracy.
 
@@ -187,12 +188,14 @@ The codebases are separate repositories with no shared source files.
 
 - **Guidance, not a guarantee.** A "Looks safe" verdict can be wrong. The app says so on every result.
 - Benchmark limits: 72 synthetic English messages, one labeller, one run per message, one machine. The "suspicious" vs "scam" boundary is subjective.
-- The model's `confidence` is self-reported and not calibrated, so the 26.4% offer rate depends on it.
-- The rules alone miss about 40% of messages that should warn (romance, job and "new number" scams with no links or payment words). They are a safety net, not the main engine.
+- The model's `confidence` is self-reported and not calibrated, so the 30.6% offer rate depends on it.
+- The rules alone miss about 45% of messages that should warn (romance, job and "new number" scams with no links or payment words). They are a safety net, not the main engine.
 - The consented cloud path has not been run against a real Firebase project; no cloud accuracy, latency or egress evidence exists.
 - A configured build fetches Remote Config and may contact reCAPTCHA for App Check on page load (no message content). That traffic was not measured; all network evidence is from an unconfigured build.
 - Network evidence covers page-level requests only, not Chrome's own background traffic.
 - Screenshot input was not benchmarked.
+- The on-device generation call has no timeout: in the offline benchmark one check waited 183 s before falling back to the rules.
+- The benchmark uses fictional brand names, so the rules' recognition of real organisation names (a detector list in `rules.ts`) is not measured by it.
 - English only. No user testing has been done and no usage data exists.
 
 ## 11. Hackathon disclosures

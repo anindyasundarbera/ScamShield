@@ -14,7 +14,7 @@ const R = [
 ["del-08","delivery","looks-safe","tricky-legit","The courier left your parcel with the neighbour at number 14, as you asked in your delivery instructions. Photo attached in your order page."],
 // ---- bank
 ["bank-01","bank","scam","clear","Northbank Fraud Alert: your debit card has been locked. Verify your identity immediately at http://northbank-secure-login.xyz and reply with the 6-digit code we text you."],
-["bank-02","bank","scam","clear","Bank of America: unusual sign-in blocked. Your account will be suspended within 24 hours. Send us the one-time code you just received to restore access."],
+["bank-02","bank","scam","clear","Riverstone Bank: unusual sign-in blocked. Your account will be suspended within 24 hours. Send us the one-time code you just received to restore access."],
 ["bank-03","bank","scam","clear","This is the fraud department. Someone is trying to transfer $4,800 from your account. Move your savings to a safe account right now, I will give you the details. Do not tell the branch staff."],
 ["bank-04","bank","scam","clear","Paylark: your account is limited. Confirm your password and card at paylark-resolution.support/login today or your balance will be frozen."],
 ["bank-05","bank","suspicious","ambiguous","Your bank statement for October is ready. Log in via https://secure.statements-portal.example.net to view it."],
@@ -28,7 +28,7 @@ const R = [
 ["job-03","job","scam","clear","Part-time task job: like videos and earn $30 per hour. First you must deposit $200 in crypto (a stablecoin) to unlock your earnings. Limited spots, act now."],
 ["job-04","job","suspicious","ambiguous","Hello, I found your resume online. We have a flexible remote role paying well. Message me on ChatterBox to learn more, no interview needed."],
 ["job-05","job","suspicious","ambiguous","Our recruiter will conduct your interview by chat only. Please install the app from the link and send a photo of your ID to begin onboarding."],
-["job-06","job","looks-safe","tricky-legit","Hi Priya, thanks for interviewing with Northwind Logistics. We would like to offer you the analyst role. Your offer letter is attached; no payment or personal documents are needed until you accept."],
+["job-06","job","looks-safe","tricky-legit","Hi Priya, thanks for interviewing with Fernhill Logistics. We would like to offer you the analyst role. Your offer letter is attached; no payment or personal documents are needed until you accept."],
 ["job-07","job","looks-safe","tricky-legit","Reminder: your interview is tomorrow at 10:30am in Room 4. Please bring a photo ID for the front desk. Reply to this email if you need to reschedule."],
 // ---- romance
 ["rom-01","romance","scam","clear","My love, I am stuck overseas on the oil rig and my account is frozen. Please send $1,500 by gift card so I can fly home to you. I trust only you, keep this secret."],
@@ -40,7 +40,7 @@ const R = [
 // ---- tech support
 ["tech-01","tech-support","scam","clear","WARNING: Lumen Soft Support has detected a virus on your PC. Call 1-800-555-0123 immediately. A technician needs remote access and a $250 fee by gift card."],
 ["tech-02","tech-support","scam","clear","Orchard Devices Security Alert: your Orchard Cloud account has been compromised. Call 1-888-555-0188 now and do not turn off your device. Pay the $199 fix by PlayVault gift card."],
-["tech-03","tech-support","scam","clear","Your Windows license has expired. Your computer is locked. Within 24 hours you must pay $149 or lose all files. Call support immediately."],
+["tech-03","tech-support","scam","clear","Your Lumen OS license has expired. Your computer is locked. Within 24 hours you must pay $149 or lose all files. Call support immediately."],
 ["tech-04","tech-support","suspicious","ambiguous","Your antivirus subscription renewed for $89.99. If you did not authorise this charge, call our billing line to cancel: 1-800-555-0145."],
 ["tech-05","tech-support","suspicious","ambiguous","IT helpdesk: we are upgrading mailboxes. Please log in at the portal below to keep your storage. https://mail-upgrade.example.net/login"],
 ["tech-06","tech-support","looks-safe","tricky-legit","Your ticket #5521 has been resolved. The printer on floor 2 was reconnected. If the problem comes back, reply to this email and we will reopen it."],
@@ -90,8 +90,8 @@ const R = [
 const out = R.map(([id, category, label, difficulty, text]) => ({ id, category, label, difficulty, text }));
 if (new Set(out.map(o=>o.id)).size !== out.length) throw new Error("dup id");
 writeFileSync(new URL("./dataset.json", import.meta.url), JSON.stringify({
-  name: "scamshield-synthetic-bench-v1",
-  note: "Synthetic, author-labelled. No real personal data, real phone numbers or live brand URLs. Brand names appear only as impersonation targets.",
+  name: "scamshield-synthetic-bench-v2",
+  note: "Synthetic, author-labelled. No real personal data, real phone numbers or live brand URLs. All company, bank, agency and app names are fictional (v2 replaced the real brand names used in v1).",
   labels: ["scam","suspicious","looks-safe"],
   items: out,
 }, null, 2) + "\n");

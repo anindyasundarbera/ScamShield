@@ -1,4 +1,4 @@
-/** Built-in example messages so anyone can try the app instantly. All names, numbers and links are invented. */
+/** Built-in example messages so anyone can try the app instantly. All names (people, companies, banks, apps), numbers and links are invented. */
 import type { VerdictLabel } from "./types.ts";
 
 export interface Sample {
