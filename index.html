@@ -2,159 +2,267 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="color-scheme" content="light dark" />
   <meta name="description" content="Check a suspicious text, email or screenshot. Get a clear answer first, and what to do next." />
   <title>ScamShield</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 4 7v8c0 7.5 5 12.7 12 15 7-2.3 12-7.5 12-15V7z' fill='%231d4ed8'/%3E%3Cpath d='m10.5 16 4 4 7-8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 4 7v8c0 7.5 5 12.7 12 15 7-2.3 12-7.5 12-15V7z' fill='%231f5c55'/%3E%3Cpath d='m10.5 16 4 4 7-8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
 </head>
 <body>
   <a class="skip" href="#msg">Skip to the message box</a>
-  <header class="top">
-    <div class="wrap top-row">
-      <div class="brand">
-        <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 4 7v8c0 7.5 5 12.7 12 15 7-2.3 12-7.5 12-15V7z" fill="currentColor"/><path d="m10.5 16 4 4 7-8" fill="none" stroke="var(--on-accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span class="brand-name">ScamShield</span>
-      </div>
-      <div class="top-tools">
-        <p id="net-pill" class="pill" role="status"><span class="dot" aria-hidden="true"></span><span id="net-text">Checking connection…</span></p>
-        <button id="theme" class="ghost" type="button" aria-pressed="false">Dark mode</button>
-      </div>
+  <p id="announce" class="sr" role="status" aria-live="polite"></p>
+
+  <header class="topbar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 4 7v8c0 7.5 5 12.7 12 15 7-2.3 12-7.5 12-15V7z" fill="currentColor"/><path d="m10.5 16 4 4 7-8" fill="none" stroke="var(--on-accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="brand-name">ScamShield</span>
     </div>
+    <nav class="stepper" aria-label="Steps">
+      <ol id="stepper">
+        <li data-step="message"><button type="button" data-go="message"><span class="n">1</span> Your message</button></li>
+        <li data-step="answer"><button type="button" data-go="answer"><span class="n">2</span> The answer</button></li>
+        <li data-step="review" hidden><button type="button" data-go="review"><span class="n">3</span> Second opinion</button></li>
+      </ol>
+      <p id="place-title" class="place-title" hidden></p>
+    </nav>
+    <p class="step-compact" id="step-compact" aria-hidden="true">Step 1 of 2</p>
+    <div class="top-tools">
+      <button id="status-chip" class="chip" type="button" data-tone="quiet" aria-controls="panel"><span class="dot" aria-hidden="true"></span><span id="status-text">Checking private AI…</span><span id="status-count" class="count"></span></button>
+      <button id="guide-btn" class="quiet-btn" type="button">Guide</button>
+    </div>
+    <div class="progress-line" aria-hidden="true"><i id="progress-line"></i></div>
   </header>
 
-  <main class="wrap" id="main">
-    <section class="hero">
-      <h1>Not sure about a message?<br />Check it here first.</h1>
-      <p class="lead">Paste a text or email, or add a screenshot. You get a clear answer first, then what to do next. Nothing is sent over the internet unless you say so.</p>
-    </section>
+  <div class="room">
+    <aside class="panel" id="panel" aria-label="Notices and actions">
+      <div class="sheet-grab" aria-hidden="true"></div>
+      <section class="notices" aria-labelledby="notices-h">
+        <h2 class="lbl" id="notices-h">Notices</h2>
+        <div id="notices" class="notice-list"></div>
+      </section>
 
-    <section class="card" id="device-card" aria-labelledby="device-h">
-      <h2 id="device-h">Private checking on this device</h2>
-      <p id="device-status" role="status"></p>
-      <div id="download" hidden>
-        <p class="hint">One-time download. It can be large, so use Wi-Fi. Your messages are never part of it.</p>
-        <button id="enable-device" class="btn primary" type="button">Download and turn on private checking</button>
-        <div id="progress-wrap" hidden>
-          <progress id="progress" max="100" value="0" aria-labelledby="progress-text"></progress>
-          <p id="progress-text" class="hint" role="status"></p>
+      <section class="actions" aria-labelledby="actions-h">
+        <h2 class="lbl" id="actions-h">Actions</h2>
+        <div class="act-list" id="acts-message">
+          <button class="act" type="button" id="act-paste"><span class="ib" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="16" rx="2"/><path d="M9 4h6v3H9z"/></svg></span>Paste a message</button>
+          <label class="act" for="file"><span class="ib" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg></span>Add a screenshot<input id="file" class="sr" type="file" accept="image/jpeg,image/png" /></label>
+          <button class="act" type="button" id="act-example" aria-expanded="false" aria-controls="examples"><span class="ib" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg></span>Try an example</button>
+          <button class="act" type="button" id="act-clear"><span class="ib" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg></span>Start over</button>
         </div>
-      </div>
-      <details class="settings" id="settings">
-        <summary>Settings</summary>
-        <label for="wait-select" class="field-label">Wait for on-device check</label>
-        <select id="wait-select" aria-describedby="wait-hint"></select>
-        <p id="wait-hint" class="hint">If the check on this device takes longer than this, you get the answer from the built-in rules instead. A slower computer may need longer. This choice is saved only in this browser.</p>
-      </details>
-    </section>
-
-    <section class="card" aria-labelledby="in-h">
-      <h2 id="in-h">1. The message</h2>
-      <label for="msg" class="field-label">Paste the text or email here</label>
-      <textarea id="msg" rows="6" placeholder="For example: &quot;Your account has been locked. Click here to fix it…&quot;" autocomplete="off" spellcheck="false"></textarea>
-
-      <p class="field-label" id="shot-label">Or add a screenshot</p>
-      <div id="drop" class="drop" aria-labelledby="shot-label">
-        <p>Drag a picture here, paste one, or</p>
-        <label class="btn secondary file-btn" for="file">Choose a picture<input id="file" type="file" accept="image/jpeg,image/png" /></label>
-        <p class="hint">JPEG or PNG, up to 6 MB.</p>
-      </div>
-      <p id="image-error" class="error" role="alert" hidden></p>
-      <div id="preview" class="preview" hidden>
-        <img id="preview-img" alt="Preview of the screenshot you chose" />
-        <div>
-          <p id="preview-name" class="strong"></p>
-          <button id="remove-img" class="btn secondary small" type="button">Remove picture</button>
+        <div class="act-list" id="acts-answer" hidden>
+          <button class="act" type="button" id="act-edit"><span class="ib" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></span>Edit the message</button>
+          <button class="act" type="button" id="act-share"><span class="ib" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span>Tell someone you trust</button>
+          <button class="act" type="button" id="act-another"><span class="ib" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg></span>Check another message</button>
         </div>
-      </div>
+      </section>
 
-      <details class="samples" id="samples-box">
-        <summary>No message handy? Try an example</summary>
-        <ul id="samples" class="sample-list"></ul>
-      </details>
+      <section class="strip" aria-label="Current message">
+        <label class="dropbox" id="drop" for="file">
+          <span>Drop a screenshot here</span>
+          <span class="hint">or choose one. JPEG or PNG, up to 6 MB.</span>
+        </label>
+        <div class="item-chip" id="img-chip" hidden>
+          <img id="chip-img" alt="" />
+          <span class="item-name" id="chip-name"></span>
+          <button type="button" class="x" id="remove-img" aria-label="Remove the screenshot">✕</button>
+        </div>
+        <div class="item-chip" id="text-chip" hidden>
+          <span class="ib" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
+          <span class="item-name" id="text-chip-name"></span>
+          <button type="button" class="x" id="remove-text" aria-label="Clear the message">✕</button>
+        </div>
+      </section>
+      <button type="button" class="quiet-btn sheet-close" id="sheet-close">Close</button>
+    </aside>
+    <div class="dim" id="dim" hidden></div>
 
-      <div class="actions">
-        <button id="check" class="btn primary big" type="button">Check this message</button>
-        <button id="clear" class="btn secondary" type="button">Start over</button>
-      </div>
-    </section>
+    <main class="work" id="main">
+      <!-- Step 1: your message (doubles as the home screen) -->
+      <section class="view" id="view-message" data-view="message" aria-labelledby="h-message">
+        <div class="hello">
+          <div class="hello-text">
+            <h1 id="h-message" tabindex="-1">Not sure about a message?</h1>
+            <p class="lead">Paste it below. You get a clear answer first, then what to do next. Nothing is sent anywhere unless you say so.</p>
+          </div>
+          <div class="tally" aria-label="Your private tally">
+            <p><strong id="tally-local">0</strong> <span id="tally-local-label">checked on this device</span></p>
+            <p><strong id="tally-cloud">0</strong> <span>sent to the cloud</span></p>
+          </div>
+        </div>
 
-    <section id="result" class="card result" tabindex="-1" aria-label="Result" hidden>
-      <p id="announce" class="sr" role="status"></p>
-      <div id="checking" class="checking" hidden><span class="spinner" aria-hidden="true"></span> Checking…</div>
-      <p id="still-checking" class="hint" aria-live="polite"></p>
-      <div id="verdict-box" hidden>
-        <div class="verdict-head" id="verdict-head" data-v="scam">
-          <span class="verdict-icon" id="verdict-icon" aria-hidden="true"></span>
+        <label for="msg" class="field-label">Paste the text or email here</label>
+        <textarea id="msg" rows="7" placeholder="For example: &quot;Your account has been locked. Click here to fix it…&quot;" autocomplete="off" spellcheck="false" aria-describedby="msg-hint"></textarea>
+        <p id="msg-hint" class="inline-hint" hidden></p>
+
+        <div id="preview" class="preview" hidden>
+          <img id="preview-img" alt="The screenshot you added" />
+          <p class="hint">Screenshot added. It is checked together with any text above.</p>
+        </div>
+
+        <div class="phone-acts" aria-label="Add a message">
+          <button type="button" class="pa" id="pa-paste">Paste</button>
+          <label class="pa" for="file">Screenshot</label>
+          <button type="button" class="pa" id="pa-example" aria-expanded="false" aria-controls="examples">Example</button>
+        </div>
+
+        <section id="examples" class="examples" aria-labelledby="ex-h" hidden>
+          <h2 class="h3" id="ex-h">Made-up examples to try</h2>
+          <ul id="samples" class="sample-list"></ul>
+        </section>
+
+        <ol class="how" aria-label="How it works">
+          <li><strong>Paste it</strong><span>or add a screenshot</span></li>
+          <li><strong>Get a clear answer</strong><span>checked on this device</span></li>
+          <li><strong>Know what to do</strong><span>simple next steps</span></li>
+        </ol>
+      </section>
+
+      <!-- Step 2: the answer, beside the message -->
+      <section class="view" id="view-answer" data-view="answer" aria-labelledby="verdict" hidden>
+        <div class="two">
+          <div class="col-msg">
+            <h2 class="lbl" id="yours-h">Your message</h2>
+            <button type="button" class="link-btn phone-only" id="toggle-marks" aria-expanded="false" aria-controls="marked">Show my message with marks</button>
+            <div class="marked" id="marked" aria-labelledby="yours-h"></div>
+            <img id="answer-img" class="answer-img" alt="The screenshot you added" hidden />
+            <p class="hint" id="marks-hint" hidden>Marked parts match the numbered reasons.</p>
+          </div>
+          <div class="col-answer" id="result">
+            <div id="checking" class="checking" hidden>
+              <span class="soft-dot" aria-hidden="true"></span>
+              <span>Checking on this device…</span>
+            </div>
+            <p id="still-checking" class="hint" aria-live="polite"></p>
+            <div id="verdict-box" hidden>
+              <div class="verdict-head" id="verdict-head" data-v="scam">
+                <span class="verdict-icon" id="verdict-icon" aria-hidden="true"></span>
+                <div>
+                  <h2 class="verdict" id="verdict" tabindex="-1"></h2>
+                  <p class="subline" id="subline"></p>
+                </div>
+              </div>
+              <p class="source-row" id="source-row"><span class="src-chip" id="source"></span> <span class="hint" id="sureness"></span></p>
+              <p class="hint" id="why-line" hidden></p>
+
+              <h3 id="why-h">Why we think so</h3>
+              <ol id="reasons" class="reasons"></ol>
+
+              <div id="offer" class="offer" hidden>
+                <p id="offer-why"></p>
+                <button id="offer-open" class="btn" type="button">See what a second opinion would send</button>
+              </div>
+
+              <h3 id="next-h">What to do next</h3>
+              <ol id="next" class="next"></ol>
+              <button type="button" class="link-btn" id="more-steps" aria-expanded="false" aria-controls="next" hidden></button>
+
+              <p class="finish" id="finish" hidden><span aria-hidden="true">✓</span> <span id="finish-text"></span></p>
+
+              <button type="button" class="btn phone-only" id="share-inline">Tell someone you trust</button>
+
+              <section class="share" id="share" aria-labelledby="share-h" hidden>
+                <h3 id="share-h" tabindex="-1">Tell someone you trust</h3>
+                <p class="hint">A short note for a family chat or email. Your message is left out unless you tick the box.</p>
+                <label class="check"><input type="checkbox" id="share-msg" /> Also include the message itself</label>
+                <label for="share-text" class="sr">Note for family</label>
+                <textarea id="share-text" rows="9" readonly></textarea>
+                <div class="row-gap"><button id="copy" class="btn" type="button">Copy this note</button> <span id="copy-status" class="hint" role="status"></span></div>
+              </section>
+
+              <p class="fine">ScamShield gives guidance, not a guarantee. If money or accounts are involved, call the organisation on a number you look up yourself.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 3: second opinion review (replaces the old pop-up) -->
+      <section class="view" id="view-review" data-view="review" aria-labelledby="review-h" hidden>
+        <div class="review-head">
           <div>
-            <h2 class="verdict" id="verdict"></h2>
-            <p class="subline" id="subline"></p>
+            <h2 class="h2" id="review-h" tabindex="-1">Ask Google's cloud AI for a second opinion?</h2>
+            <p class="hint" id="review-why"></p>
+          </div>
+          <div class="seg" role="radiogroup" aria-label="Show">
+            <label><input type="radio" name="review-show" value="original" id="show-original" /> <span>Original</span></label>
+            <label><input type="radio" name="review-show" value="sent" id="show-sent" checked /> <span>What would be sent</span></label>
           </div>
         </div>
-        <p class="source-row"><span class="badge" id="source"></span> <span class="hint" id="source-detail"></span></p>
-        <p class="hint" id="sureness"></p>
-
-        <h3 id="why-h">Why we think so</h3>
-        <ul id="reasons" class="reasons"></ul>
-
-        <div id="offer" class="offer" hidden>
-          <h3>Want a second opinion?</h3>
-          <p id="offer-why"></p>
-          <p>You can ask Google's cloud AI. <strong>We will show you exactly what is sent, and nothing leaves this device until you agree.</strong></p>
-          <div class="actions">
-            <button id="offer-open" class="btn primary" type="button">See what would be sent</button>
-            <button id="offer-no" class="btn secondary" type="button">No thanks, keep it on my device</button>
+        <div class="two">
+          <div>
+            <h3 class="lbl" id="payload-h">Exactly what would be sent</h3>
+            <pre id="payload-text" class="payload-box" tabindex="0" aria-labelledby="payload-h"></pre>
+            <img id="payload-img" class="answer-img" alt="The screenshot that would be sent" hidden />
+            <p id="payload-trunc" class="hint" hidden></p>
+            <ul id="payload-list" class="payload hint"></ul>
           </div>
-          <p id="offer-note" class="hint"></p>
+          <div>
+            <h3 class="lbl">Not sent</h3>
+            <ul id="not-sent" class="payload"></ul>
+            <p class="soft-box">It goes to Google's Gemini through Firebase. It answers once, and we show you which AI really answered. This permission is for this one message only.</p>
+          </div>
         </div>
+      </section>
 
-        <h3 id="next-h">What to do next</h3>
-        <ol id="next" class="next"></ol>
-
-        <div class="share" id="share">
-          <h3>Tell someone you trust</h3>
-          <p class="hint">Copy a short note for a family chat or email.</p>
-          <label class="check"><input type="checkbox" id="share-msg" /> Also include the message itself</label>
-          <label for="share-text" class="sr">Family summary</label>
-          <textarea id="share-text" rows="10" readonly></textarea>
-          <button id="copy" class="btn secondary" type="button">Copy this note</button>
-          <span id="copy-status" class="hint" role="status"></span>
+      <!-- Advanced settings, behind the ⋯ menu -->
+      <section class="view" id="view-advanced" data-view="advanced" aria-labelledby="adv-h" hidden>
+        <h2 class="h2" id="adv-h" tabindex="-1">Advanced settings</h2>
+        <div class="settings">
+          <div class="setting">
+            <div><h3>Private AI on this device</h3><p class="hint" id="adv-device"></p></div>
+            <button type="button" class="btn" id="adv-recheck">Check again</button>
+          </div>
+          <div class="setting">
+            <div><h3 id="wait-h">Wait for the on-device check</h3><p class="hint" id="wait-hint">If the check on this device takes longer than this, the built-in rules answer instead. A slower computer may need longer. Saved only in this browser.</p></div>
+            <div class="seg" role="radiogroup" aria-labelledby="wait-h" aria-describedby="wait-hint" id="wait-seg"></div>
+          </div>
+          <div class="setting">
+            <div><h3>Second opinion from the cloud</h3><p class="hint" id="adv-cloud"></p></div>
+          </div>
+          <div class="setting">
+            <div><h3>Tally on this device</h3><p class="hint" id="adv-tally"></p></div>
+            <button type="button" class="btn" id="adv-reset">Reset</button>
+          </div>
+          <div class="setting">
+            <div><h3>About this copy</h3><p class="hint" id="adv-about"></p></div>
+          </div>
         </div>
-      </div>
-      <p class="fine">ScamShield gives guidance, not a guarantee. If money or accounts are involved, call the organisation on a number you look up yourself.</p>
-    </section>
+      </section>
 
-    <section class="stats card" aria-label="Privacy counter">
-      <p><strong id="avoided">0</strong> <span id="avoided-label">cloud checks avoided</span></p>
-      <p class="hint">Counted only on this device. It is never sent anywhere.</p>
-    </section>
+      <!-- Guide -->
+      <section class="view prose" id="view-guide" data-view="guide" aria-labelledby="guide-h" hidden>
+        <h2 class="h2" id="guide-h" tabindex="-1">How ScamShield works</h2>
+        <ol class="guide-list">
+          <li><strong>You paste a message or add a screenshot.</strong> Nothing is sent anywhere.</li>
+          <li><strong>Private AI in Chrome checks it on this device.</strong> Simple built-in rules check it too, even offline. The rules can raise a warning, never lower one.</li>
+          <li><strong>You get a clear answer:</strong> Likely a scam, Suspicious or Looks safe, with reasons and what to do next.</li>
+          <li><strong>Only if the device was unsure</strong>, you may ask Google's cloud AI for a second opinion. You see exactly what would be sent first, and it is sent only if you say yes, for that one message.</li>
+        </ol>
+        <h3>Your privacy</h3>
+        <p>Your messages are never stored. The tally, theme and wait time are kept only in this browser.</p>
+        <h3>About</h3>
+        <p>Built for #BuildHybridAI 2026 with Firebase AI Logic. On-device first, cloud only with your permission. ScamShield gives guidance, not a guarantee.</p>
+      </section>
 
-    <footer class="foot">
-      <p>Built for #BuildHybridAI 2026 with Firebase AI Logic. On-device first, cloud only with your permission.</p>
-    </footer>
-  </main>
-
-  <dialog id="consent" aria-labelledby="consent-h" aria-describedby="consent-d">
-    <form method="dialog" id="consent-form">
-      <h2 id="consent-h">Send this to the cloud?</h2>
-      <p id="consent-d">This will send the following to Google's cloud AI (Gemini, through Firebase) to get a second opinion.</p>
-      <ul id="payload-list" class="payload"></ul>
-      <div class="payload-box">
-        <p class="strong">Exactly what will be sent</p>
-        <pre id="payload-text" tabindex="0"></pre>
-        <img id="payload-img" alt="The screenshot that would be sent" hidden />
-        <p id="payload-trunc" class="hint" hidden></p>
+      <!-- Back, ⋯ and the one primary button: same spot on every step -->
+      <div class="float" id="float">
+        <div class="menu" id="menu" hidden>
+          <p class="menu-lbl" id="theme-lbl">Theme</p>
+          <div role="radiogroup" aria-labelledby="theme-lbl" class="menu-group">
+            <label><input type="radio" name="theme" value="system" id="theme-system" /> Match my device</label>
+            <label><input type="radio" name="theme" value="light" id="theme-light" /> Daylight</label>
+            <label><input type="radio" name="theme" value="dark" id="theme-dark" /> Dusk</label>
+          </div>
+          <hr />
+          <button type="button" id="menu-advanced">Advanced settings</button>
+          <button type="button" id="menu-guide">Guide and privacy</button>
+        </div>
+        <button type="button" class="btn" id="back">Back</button>
+        <button type="button" class="btn dots" id="more" aria-expanded="false" aria-controls="menu" aria-label="More">⋯</button>
+        <button type="button" class="btn primary" id="primary">Check this message</button>
+        <p class="why-not" id="primary-why" hidden></p>
       </div>
-      <p class="strong">Not sent</p>
-      <ul id="not-sent" class="payload"></ul>
-      <p id="consent-note" class="error" hidden></p>
-      <div class="actions">
-        <button id="consent-yes" class="btn primary" type="button">Yes, send it for this one check</button>
-        <button id="consent-no" class="btn secondary" type="button" autofocus>No, do not send</button>
-      </div>
-      <p class="hint">This permission is for this one message only.</p>
-    </form>
-  </dialog>
+    </main>
+  </div>
 
   <script type="module" src="/src/main.ts"></script>
 </body>

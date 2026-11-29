@@ -158,3 +158,63 @@ export function runRules(input: string): RuleResult {
     urls,
   };
 }
+
+/** A stretch of the message that a rule matched, so the UI can mark it. Offsets are into the scanned text. */
+export interface RuleSpan {
+  start: number;
+  end: number;
+  tag: RedFlagTag;
+}
+
+function allMatches(re: RegExp, text: string, tag: RedFlagTag, out: RuleSpan[]) {
+  const g = new RegExp(re.source, re.flags.includes("g") ? re.flags : re.flags + "g");
+  for (const m of text.matchAll(g)) {
+    if (m.index !== undefined && m[0].length > 0) out.push({ start: m.index, end: m.index + m[0].length, tag });
+  }
+}
+
+/**
+ * Where in the message each fired rule matched. Uses the same patterns as runRules(), and only for tags that
+ * actually fired, so a mark is never shown for a rule that did not count. Spans are sorted and never overlap.
+ */
+export function ruleSpans(input: string, result: Pick<RuleResult, "tags" | "urls">): RuleSpan[] {
+  const text = input.slice(0, MAX_RULE_SCAN_CHARS);
+  const fired = new Set(result.tags);
+  const raw: RuleSpan[] = [];
+  if (fired.has("urgent-payment")) {
+    allMatches(URGENCY, text, "urgent-payment", raw);
+    const pay: RuleSpan[] = [];
+    allMatches(PAYMENT_ASK, text, "urgent-payment", pay);
+    for (const sp of pay) {
+      // "$4" matched: mark the whole amount ("$489.00"), not just its first digit.
+      if (/\d$/.test(text.slice(sp.start, sp.end))) sp.end += /^[\d,]*(?:\.\d+)?/.exec(text.slice(sp.end))![0].length;
+      raw.push(sp);
+    }
+  }
+  if (fired.has("urgency-pressure")) allMatches(URGENCY, text, "urgency-pressure", raw);
+  if (fired.has("gift-card")) allMatches(GIFT_CARD, text, "gift-card", raw);
+  if (fired.has("crypto")) allMatches(CRYPTO, text, "crypto", raw);
+  if (fired.has("impersonation")) {
+    const who = IMPERSONATION.find((p) => p.re.test(text));
+    if (who) allMatches(who.re, text, "impersonation", raw);
+  }
+  if (fired.has("otp-request")) allMatches(OTP_REQUEST, text, "otp-request", raw);
+  if (fired.has("suspicious-link")) {
+    for (const u of result.urls) {
+      if (analyzeUrl(u).length === 0) continue;
+      let from = 0;
+      for (let i = text.indexOf(u, from); i !== -1; i = text.indexOf(u, from)) {
+        raw.push({ start: i, end: i + u.length, tag: "suspicious-link" });
+        from = i + u.length;
+      }
+    }
+  }
+  raw.sort((a, b) => a.start - b.start || b.end - a.end);
+  const out: RuleSpan[] = [];
+  for (const s of raw) {
+    const last = out[out.length - 1];
+    if (last && s.start < last.end) continue; // keep the earlier, longer mark
+    out.push(s);
+  }
+  return out;
+}
