@@ -16,32 +16,100 @@ export const VERDICT_SUBLINE: Record<VerdictLabel, string> = {
   "looks-safe": "We did not find warning signs. That is not a guarantee, so stay careful.",
 };
 
+/** Where the answer came from, in sentence case. `label` is the chip on the answer; `detail` explains it. */
 export const SOURCE_BADGE: Record<VerdictSource, { label: string; detail: string }> = {
-  "on-device": { label: "ON YOUR DEVICE", detail: "Checked privately here. Your message did not leave this device." },
-  cloud: { label: "CLOUD (ASKED BY YOU)", detail: "You chose to send this message to Google's cloud AI for a second opinion." },
-  "rules-only": { label: "RULES ONLY", detail: "Checked with simple built-in rules. No AI read this message." },
+  "on-device": { label: "Checked on this device", detail: "Checked privately here. Your message did not leave this device." },
+  cloud: { label: "Checked by Google's cloud AI, as you asked", detail: "You chose to send this message to Google's cloud AI for a second opinion." },
+  "rules-only": { label: "Checked with built-in rules", detail: "Checked with simple built-in rules. No AI read this message." },
+};
+
+/** The calm line under an answer: what happened to the message. */
+export const FINISH_LINE: Record<VerdictSource, string> = {
+  "on-device": "Checked privately. Nothing left this device.",
+  "rules-only": "Checked privately. Nothing left this device.",
+  cloud: "Only this message was sent, because you asked.",
 };
 
 /** Shown, politely, when a check has had no verdict for STILL_CHECKING_AFTER_MS. Not an error. */
 export const STILL_CHECKING = "Still checking on this device… This can take a little longer the first time.";
 
-/** Shown while the first availability check runs (it can take up to the Prompt API timeout). */
-export const DEVICE_STATUS_CHECKING = "Checking whether private AI checking is available in this browser…";
+export type DeviceState = OnDeviceAvailability | "checking";
+export type DeviceTone = "ok" | "amber" | "quiet";
 
-export const DEVICE_STATUS: Record<OnDeviceAvailability, string> = {
-  ready: "Private checking is on. Your message stays on this device.",
-  "needs-download": "Private AI checking is not turned on yet. It needs a one-time download.",
-  downloading: "Private AI checking is downloading. This can take a few minutes.",
-  unavailable: "Private AI checking is not available in this browser. The built-in rules still work, even offline. For on-device AI, use a recent desktop Chrome.",
-  "no-response": "Private AI checking did not respond in this browser, so it is switched off for now. The built-in rules still work, even offline. If you use Chrome, check that its built-in AI is turned on, then reload.",
+/**
+ * ONE wording table for the on-device AI state. The top-bar chip, the notice, the Advanced page and the
+ * "why the rules answered" line under a verdict all read from here, so they can never contradict each other.
+ */
+export const DEVICE_WORDS: Record<DeviceState, { chip: string; tone: DeviceTone; title: string; body: string; why: string }> = {
+  checking: {
+    chip: "Checking private AI…",
+    tone: "quiet",
+    title: "Checking for private AI",
+    body: "Checking whether private AI checking is available in this browser…",
+    why: "Private AI was still starting up, so the built-in rules answered.",
+  },
+  ready: {
+    chip: "Private AI on",
+    tone: "ok",
+    title: "Private AI is on",
+    body: "Private checking is on. Your message stays on this device.",
+    why: "The built-in rules answered.",
+  },
+  "needs-download": {
+    chip: "Rules only for now",
+    tone: "amber",
+    title: "Private AI is not turned on yet",
+    body: "It needs a one-time download, best on Wi-Fi. Your messages are never part of it. Until then, the built-in rules check your messages.",
+    why: "Private AI is not turned on yet, so the built-in rules answered.",
+  },
+  downloading: {
+    chip: "Private AI downloading",
+    tone: "amber",
+    title: "Private AI is downloading",
+    body: "This can take a few minutes. Please keep this page open. The built-in rules answer in the meantime.",
+    why: "Private AI is still downloading, so the built-in rules answered.",
+  },
+  unavailable: {
+    chip: "Rules only",
+    tone: "amber",
+    title: "Private AI is not available in this browser",
+    body: "The built-in rules still work, even offline. For private AI, use a recent desktop Chrome.",
+    why: "Private AI is not available in this browser, so the built-in rules answered.",
+  },
+  "no-response": {
+    chip: "Rules only",
+    tone: "amber",
+    title: "Private AI did not respond",
+    body: "Private AI checking did not respond in this browser, so it is switched off for now. The built-in rules still work, even offline. If you use Chrome, check that its built-in AI is turned on, then reload.",
+    why: "Private AI did not respond in this browser, so the built-in rules answered.",
+  },
 };
+
+/** Kept for callers and tests: the status sentence for each state. */
+export const DEVICE_STATUS: Record<OnDeviceAvailability, string> = {
+  ready: DEVICE_WORDS.ready.body,
+  "needs-download": DEVICE_WORDS["needs-download"].body,
+  downloading: DEVICE_WORDS.downloading.body,
+  unavailable: DEVICE_WORDS.unavailable.body,
+  "no-response": DEVICE_WORDS["no-response"].body,
+};
+export const DEVICE_STATUS_CHECKING = DEVICE_WORDS.checking.body;
 
 export const WHY_OFFER: Record<CloudOfferReason, string> = {
-  "low-confidence": "The on-device check was not very sure.",
-  "on-device-unavailable": "On-device AI is not available in this browser, so only simple built-in rules were used.",
-  "on-device-error": "The on-device check hit a problem, so only simple built-in rules were used.",
-  "on-device-timeout": "The check on this device took too long, so only simple built-in rules were used. You can let it wait longer in the settings under \"Private checking on this device\".",
+  "low-confidence": "The AI on this device was not very sure.",
+  "on-device-unavailable": DEVICE_WORDS.unavailable.why,
+  "on-device-error": "The check on this device hit a problem, so the built-in rules answered.",
+  "on-device-timeout": "The check on this device took too long, so the built-in rules answered. You can let it wait longer in Advanced settings.",
 };
+
+/**
+ * Why this answer came from where it did. For "on-device-unavailable" the real device state decides the words,
+ * so a browser that only needs the one-time download is never told private AI is "not available".
+ */
+export function whyLine(reason: CloudOfferReason, device: DeviceState): string {
+  if (reason === "on-device-unavailable" && device !== "ready") return DEVICE_WORDS[device].why;
+  return WHY_OFFER[reason];
+}
 
 /** Words, not percentages: a number like "73%" reads as more precise than a model can honestly be. */
 export function sureness(confidence: number, source: VerdictSource): string {
@@ -96,7 +164,7 @@ export function buildFamilySummary(i: FamilySummaryInput): string {
   const lines = [
     `ScamShield check, ${when}`,
     `Result: ${VERDICT_HEADLINE[i.verdict.verdict]}. ${VERDICT_SUBLINE[i.verdict.verdict]}`,
-    `Checked by: ${SOURCE_BADGE[i.source].label.toLowerCase()}. ${SOURCE_BADGE[i.source].detail}`,
+    `${SOURCE_BADGE[i.source].label}. ${SOURCE_BADGE[i.source].detail}`,
   ];
   if (i.verdict.reasons.length) lines.push("", "Why:", ...i.verdict.reasons.map((r) => `- ${r}`));
   lines.push("", "What to do next:", ...nextSteps(i.verdict.verdict, i.verdict.tags).map((s) => `- ${s}`));
@@ -122,8 +190,8 @@ export function describeCloudPayload(text: string, image?: ImageInput): { items:
   const trimmed = text.trim();
   const textSent = trimmed.slice(0, MAX_MODEL_INPUT_CHARS);
   const items: PayloadItem[] = [];
-  if (textSent) items.push({ label: "The message text", detail: `${textSent.length} characters, shown in full below` });
-  if (image) items.push({ label: "Your screenshot", detail: `${image.name ?? "image"} (${image.mimeType === "image/png" ? "PNG" : "JPEG"}), sent as-is, shown below` });
+  if (textSent) items.push({ label: "The message text", detail: `${textSent.length} characters, shown in full above` });
+  if (image) items.push({ label: "Your screenshot", detail: `${image.name ?? "image"} (${image.mimeType === "image/png" ? "PNG" : "JPEG"}), sent as-is, shown above` });
   items.push({ label: "Our instructions to the AI", detail: "A fixed note asking it to judge whether the message is a scam" });
   return { items, textSent, truncated: trimmed.length > MAX_MODEL_INPUT_CHARS };
 }

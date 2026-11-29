@@ -15,9 +15,9 @@ describe("verdict wording and badges", () => {
     expect(VERDICT_HEADLINE.scam).toMatch(/scam/i);
   });
   it("source badges name where the answer came from", () => {
-    expect(SOURCE_BADGE["on-device"].label).toBe("ON YOUR DEVICE");
-    expect(SOURCE_BADGE.cloud.label).toMatch(/^CLOUD/);
-    expect(SOURCE_BADGE["rules-only"].label).toBe("RULES ONLY");
+    expect(SOURCE_BADGE["on-device"].label).toBe("Checked on this device");
+    expect(SOURCE_BADGE.cloud.label).toMatch(/cloud AI, as you asked/);
+    expect(SOURCE_BADGE["rules-only"].label).toBe("Checked with built-in rules");
   });
   it("never states certainty", () => {
     for (const l of ["scam", "suspicious", "looks-safe"] as const) {
@@ -44,7 +44,7 @@ describe("family share card", () => {
     const t = buildFamilySummary({ ...base, includeMessage: false });
     expect(t).not.toContain(SECRET);
     expect(t).toContain("Likely a scam");
-    expect(t).toContain("on your device");
+    expect(t).toContain("Checked on this device");
   });
   it("includes the message only when the user opts in", () => {
     expect(buildFamilySummary({ ...base, includeMessage: true })).toContain(SECRET);
