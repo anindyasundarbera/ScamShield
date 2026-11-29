@@ -9,9 +9,9 @@ Built for **#BuildHybridAI 2026** (Web / Chrome track) with **Firebase AI Logic 
 - Devpost text: [docs/devpost-text.md](docs/devpost-text.md)
 - Benchmark write-up: [docs/benchmark.md](docs/benchmark.md), raw results in [evidence/](evidence/)
 
-| Home | Verdict | Consent before any cloud call | Phone, offline |
+| Home | Verdict | Review before any cloud call | Phone, offline |
 |---|---|---|---|
-| ![Home screen](demo/01-desktop-home.png) | ![Likely a scam verdict for the made-up bank example, RULES ONLY badge (captured without the on-device model)](demo/02-desktop-verdict-scam.png) | ![Consent dialog showing the exact text that would be sent](demo/03-desktop-consent-modal.png) | ![375px phone layout, offline, Looks safe verdict](demo/06-mobile-375-offline-looks-safe.png) |
+| ![Home screen](demo/01-desktop-home.png) | ![Likely a scam verdict beside the made-up bank message, warning signs marked, "Checked with built-in rules" (captured without the on-device model)](demo/02-desktop-verdict-scam.png) | ![Second-opinion review step showing exactly what would be sent (placeholder config, nothing sent)](demo/03-desktop-second-opinion-review.png) | ![375px phone layout, offline, Looks safe verdict](demo/06-mobile-375-offline-looks-safe.png) |
 
 ---
 
@@ -30,12 +30,14 @@ Two things make the usual answer ("ask an AI chatbot") a poor fit:
 2. **The on-device model gives the verdict.** Chrome's built-in Prompt API model, driven through Firebase AI Logic in `ONLY_ON_DEVICE` mode, returns a JSON verdict (label, self-reported confidence, reasons, red-flag tags) constrained by a response schema.
 3. **Rules can raise the severity but never lower it.** If rules and model disagree, confidence is capped at 0.5 so the result is not treated as final ([`mergeVerdicts`](src/core/routing.ts#L85)).
 4. **Confident answers are final and stay on the device.** At or above the confidence threshold (0.8 by default, tunable through Remote Config only within 0.5-0.99) nothing else happens.
-5. **Low confidence, or no on-device model: the app only *offers* a cloud check.** The verdict already shown stays on screen, labelled `ON YOUR DEVICE` or `RULES ONLY`. "See what would be sent" opens a dialog with the exact text (and screenshot, if any) that would leave the device, plus a list of what is *not* sent. Only "Yes, send it for this one check" mints a consent token, bound to that single check.
+5. **Low confidence, or no on-device model: the app only *offers* a cloud check.** The verdict already shown stays on screen, labelled "Checked on this device" or "Checked with built-in rules". "See what a second opinion would send" opens a review step (no pop-up) with the exact text (and screenshot, if any) that would leave the device, an Original / What would be sent toggle, and a list of what is *not* sent. Only "Send for this one check" mints a consent token, bound to that single check. The offer is shown only when the cloud check is set up in that build.
 6. **The cloud answer is labelled by what actually ran.** The badge comes from the SDK's `response.inferenceSource`, so a `PREFER_IN_CLOUD` call that fell back to the device is shown as on-device, not cloud.
 
-Around the verdict: paste, drag-and-drop or paste-a-screenshot input (JPEG/PNG up to 6 MB), six built-in made-up examples, an online/offline indicator, a "Tell someone you trust" note that leaves the message out unless you tick a box, a "cloud checks avoided" counter kept only in `localStorage`, light/dark themes, and a layout that works from 375 px wide.
+Around the verdict: paste, drag-and-drop or paste-a-screenshot input (JPEG/PNG up to 6 MB), six built-in made-up examples, an offline notice, a "Tell someone you trust" note that leaves the message out unless you tick a box, a private tally ("checked on this device" / "sent to the cloud") kept only in `localStorage`, and the rule matches marked in the message, numbered to match the reasons.
 
-**How long it waits for the on-device model.** By default a check waits up to **15 seconds** for the on-device verdict; the live benchmark's click-to-verdict times were 4.1 s median, 5.6 s p90 and 11.1 s at most ([`evidence/wo062-live-on-device.json`](evidence/wo062-live-on-device.json)), so 15 s clears the slowest measured check with room to spare. Under **Settings** in the "Private checking on this device" card, "Wait for on-device check" offers 10, 15, 30 or 60 seconds (saved only in this browser's `localStorage`; any stored value is clamped to 5-120 s, and unreadable values fall back to 15 s). After 6 seconds without a verdict the result area calmly says "Still checking on this device…" (an `aria-live="polite"` region). If the wait runs out, the check shows the rules-only verdict, says the on-device check took too long, and offers the optional cloud check, exactly as when the model is unavailable.
+**Calm design.** People open ScamShield while worried, so the interface is built to lower stress: a warm Daylight theme and a Dusk dark theme (switch in the ⋯ menu, follows the system by default), a fixed top bar and side panel that never move, the answer shown beside the message, exactly one filled button per screen, non-blocking notices with Undo, technical settings on one Advanced page, and self-hosted fonts (Source Serif 4, Atkinson Hyperlegible) so no font request leaves the page. It works from 320 px wide, with the side panel as a sheet on phones.
+
+**How long it waits for the on-device model.** By default a check waits up to **15 seconds** for the on-device verdict; the live benchmark's click-to-verdict times were 4.1 s median, 5.6 s p90 and 11.1 s at most ([`evidence/wo062-live-on-device.json`](evidence/wo062-live-on-device.json)), so 15 s clears the slowest measured check with room to spare. Under **⋯ → Advanced settings**, "Wait for the on-device check" offers 10, 15, 30 or 60 seconds (saved only in this browser's `localStorage`; any stored value is clamped to 5-120 s, and unreadable values fall back to 15 s). After 6 seconds without a verdict the result area calmly says "Still checking on this device…" (an `aria-live="polite"` region). If the wait runs out, the check shows the rules-only verdict, says the on-device check took too long, and offers the optional cloud check, exactly as when the model is unavailable.
 
 If the screenshot is the only input and no on-device model could read it, the app says "We could not read your screenshot" instead of showing the rules' empty result as "Looks safe" (the rules cannot see pixels).
 
@@ -51,7 +53,7 @@ All Firebase code is in one file, [`src/core/firebase.ts`](src/core/firebase.ts)
 | Screenshot on the device | same, with `expectedInputs: [text, image]` and an `inlineData` part | [`buildContent`](src/core/firebase.ts), `createLocalModel(..., withImage)` | same |
 | First-run model download | `model.initializeDeviceModel(onProgress)` | [`initializeDeviceModel`](src/core/firebase.ts#L236) | "Download and turn on private checking" button ([`main.ts` L131](src/main.ts#L131)), a user gesture as Chrome requires |
 | Consented cloud second opinion | `getGenerativeModel(ai, { mode: InferenceMode.PREFER_IN_CLOUD, inCloudParams: { model: "gemini-3.5-flash-lite", responseSchema, ... }, onDeviceParams })` | [`createConsentedModel`](src/core/firebase.ts#L282) (throws without a consent token for this check, and without App Check) | [`escalateToCloud`](src/core/pipeline.ts#L62) from the consent button ([`main.ts` L330](src/main.ts#L330)) |
-| Which model really answered | `response.inferenceSource` → `ON YOUR DEVICE` / `CLOUD (ASKED BY YOU)` badge | [`mapInferenceSource`](src/core/firebase.ts#L242), [`makeCloudRunner`](src/core/firebase.ts#L299) | result card |
+| Which model really answered | `response.inferenceSource` → "Checked on this device" / "Checked by Google's cloud AI, as you asked" label | [`mapInferenceSource`](src/core/firebase.ts#L242), [`makeCloudRunner`](src/core/firebase.ts#L299) | result card |
 | Remote tuning | Remote Config `scamshield_confidence_threshold`, `scamshield_prompt_version` | [`fetchRoutingConfig`](src/core/firebase.ts#L139), clamped by [`sanitizeRoutingConfig`](src/core/routing.ts#L30) | page load (configured builds only) |
 | App Check | `ReCaptchaEnterpriseProvider` in production; debug token honoured on `localhost` only | [`initFirebase`](src/core/firebase.ts#L97) | before `getAI` |
 
@@ -74,15 +76,15 @@ flowchart LR
     OD -- "no answer in time" --> RO
     R --> M
     R --> RO
-    M -- "confidence >= threshold" --> V["Verdict card<br/>ON YOUR DEVICE"]
+    M -- "confidence >= threshold" --> V["Verdict: checked<br/>on this device"]
     M -- "low confidence" --> OFF["Verdict card + cloud OFFER"]
-    RO --> OFF2["Verdict card RULES ONLY + cloud OFFER"]
-    OFF --> C{"Consent dialog:<br/>exact payload shown"}
+    RO --> OFF2["Verdict: built-in rules + cloud OFFER"]
+    OFF --> C{"Review step:<br/>exact payload shown"}
     OFF2 --> C
     C -- "No (default)" --> STAY["Nothing sent<br/>counter +1, local only"]
   end
   C -. "Yes, for this one check<br/>consent token + App Check" .-> CL["Firebase AI Logic<br/>PREFER_IN_CLOUD<br/>Gemini"]
-  CL -. "verdict + inferenceSource" .-> V2["Verdict card<br/>CLOUD (ASKED BY YOU)"]
+  CL -. "verdict + inferenceSource" .-> V2["Verdict: cloud AI,<br/>as you asked"]
   RC["Remote Config<br/>threshold, prompt version"] -. "page load, no message content" .-> Tab
 ```
 
@@ -97,7 +99,7 @@ src/core/prompts.ts    versioned system prompt
 src/core/firebase.ts   Firebase AI Logic / App Check / Remote Config wiring, Prompt API availability with timeout
 src/core/samples.ts    six made-up example messages
 src/ui/copy.ts         all user-facing wording, next steps, family note, consent payload description
-src/ui/counter.ts      localStorage-only "cloud checks avoided" counter
+src/ui/counter.ts      localStorage-only private tally (checked here / sent to the cloud)
 src/ui/image.ts        screenshot validation and encoding
 src/core/wait.ts       on-device wait: 15 s default, 5-120 s clamp, "still checking" notice
 src/ui/wait-setting.ts the wait setting in localStorage
@@ -118,7 +120,7 @@ Each row links to the test or evidence file. The "not covered" column is part of
 | Without on-device AI, the rules still answer and the cloud is only offered | Same file, `phase_c_rules_only_in_browser`: Prompt API removed, 72 checks all labelled `RULES ONLY`, a cloud offer on every one, 0 external requests; plus 5 offline checks | |
 | A hung Prompt API does not freeze the app | [`on-device-timeout.test.ts`](src/core/__tests__/on-device-timeout.test.ts): `availability()` that never settles gives `no-response` after `ON_DEVICE_AVAILABILITY_TIMEOUT_MS` (5 s), later checks answer at once, and a check completes with a `RULES ONLY` verdict and a cloud offer | Covered by unit tests and a manual headless-Chrome check; no evidence file |
 | The badge says what really answered | `mapInferenceSource(response.inferenceSource)`; test "a PREFER_IN_CLOUD fallback to the device is reported as on-device" in [`consent.test.ts`](src/core/__tests__/consent.test.ts) | Live cloud path not exercised |
-| The consent dialog shows exactly what would be sent | `describeCloudPayload` uses the same 4,000-character cut as the pipeline; tests in [`ui-copy.test.ts`](src/core/__tests__/ui-copy.test.ts) | |
+| The review step shows exactly what would be sent | `describeCloudPayload` uses the same 4,000-character cut as the pipeline; tests in [`ui-copy.test.ts`](src/core/__tests__/ui-copy.test.ts) | |
 | The family note leaves the message out unless you opt in, and never includes image bytes | [`ui-copy.test.ts`](src/core/__tests__/ui-copy.test.ts) | |
 | A screenshot nobody could read is never shown as "Looks safe" | [`image.test.ts`](src/core/__tests__/image.test.ts) | |
 | Remote Config cannot switch consent off | Only two keys are read; the threshold is clamped to 0.5-0.99 and unknown prompt versions are ignored. Tests in [`routing.test.ts`](src/core/__tests__/routing.test.ts) | |
@@ -171,7 +173,7 @@ ScamShield uses whatever on-device model Chrome's Prompt API (`LanguageModel`) p
 1. Use a recent **desktop** Chrome. In `chrome://flags`, enable *Prompt API for Gemini Nano* (and its multimodal-input variant for screenshots) and *Enables optimization guide on device*. Restart Chrome and look at `chrome://on-device-internals`.
 2. Open ScamShield. If the card says the model needs a one-time download, click **Download and turn on private checking** and keep the page open. On the test machine the model file was about 2.3 GiB; use Wi-Fi and expect minutes.
 3. If the card says "did not respond" or "not available", the rules-only mode is in use. That is the designed fallback, not a crash.
-4. On a slower machine, if checks often end with "The check on this device took too long", open **Settings** in the same card and choose a longer wait (30 or 60 seconds).
+4. On a slower machine, if checks often end with "The check on this device took too long", open **⋯ → Advanced settings** and choose a longer wait (30 or 60 seconds).
 
 What was actually tested: one Linux desktop with Chrome 158.0.8127.36, launched with the flags in [`bench/live/run_live.py`](bench/live/run_live.py), including `OptimizationGuideOnDeviceModel:BypassPerfRequirement`, which skips Chrome's own hardware check. Other operating systems, other Chrome versions, and machines without that bypass were **not tested**; Chrome may report the model unavailable on low-RAM or no-GPU machines. With the built-in AI flags switched off, Chrome 158 was seen to leave `availability()` unanswered; the app now gives up after 5 seconds and falls back to the rules. Which exact model Chrome ships behind the Prompt API was not independently verified in this repo. Screenshot reading on the device was not benchmarked.
 

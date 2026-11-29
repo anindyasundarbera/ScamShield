@@ -190,8 +190,8 @@ export function describeCloudPayload(text: string, image?: ImageInput): { items:
   const trimmed = text.trim();
   const textSent = trimmed.slice(0, MAX_MODEL_INPUT_CHARS);
   const items: PayloadItem[] = [];
-  if (textSent) items.push({ label: "The message text", detail: `${textSent.length} characters, shown in full below` });
-  if (image) items.push({ label: "Your screenshot", detail: `${image.name ?? "image"} (${image.mimeType === "image/png" ? "PNG" : "JPEG"}), sent as-is, shown below` });
+  if (textSent) items.push({ label: "The message text", detail: `${textSent.length} characters, shown in full above` });
+  if (image) items.push({ label: "Your screenshot", detail: `${image.name ?? "image"} (${image.mimeType === "image/png" ? "PNG" : "JPEG"}), sent as-is, shown above` });
   items.push({ label: "Our instructions to the AI", detail: "A fixed note asking it to judge whether the message is a scam" });
   return { items, textSent, truncated: trimmed.length > MAX_MODEL_INPUT_CHARS };
 }
